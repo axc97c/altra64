@@ -1,3 +1,8 @@
+#
+# Copyright (c) 2017 The Altra64 project contributors
+# See LICENSE file in the project root for full license information.
+#
+
 PROG_NAME = OS64
 HEADERNAME = header.ed64
 HEADERTITLE = "EverDrive OS"
