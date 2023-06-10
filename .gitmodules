@@ -1,3 +1,9 @@
 [submodule "libdragon"]
 	path = libdragon
 	url = https://github.com/DragonMinded/libdragon.git
+[submodule "lib/libyaml"]
+	path = lib/libyaml
+	url = https://github.com/yaml/libyaml
+[submodule "lib/libmad"]
+	path = lib/libmad
+	url = https://github.com/n64-tools/libmad
