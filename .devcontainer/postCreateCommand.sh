@@ -2,11 +2,10 @@ cd ./libdragon && ./build.sh
 cd ..
 cd ./lib
 
-ls
-
 # install libyaml
 cd ./libyaml
-# ./bootstrap
+
+./bootstrap
 # #$(N64_INST) converterd to $N64_INST below otherwise it will not run on WSFL
 # #export PATH=$PATH:$N64_INST/bin
 # CFLAGS="-std=gnu99 -march=vr4300 -mtune=vr4300" \
