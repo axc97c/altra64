@@ -15,13 +15,13 @@ cd ./libyaml
 make
 make install
 
-# cd ..
-# # install libmad (custom version)
-# cd ./libmad
+cd ..
+# install libmad (custom version)
+cd ./libmad
 # #export PATH=$PATH:$N64_INST/bin
 # CFLAGS="-std=gnu99 -march=vr4300 -mtune=vr4300" \
 # LDFLAGS="-L$N64_INST/lib -Tn64ld.x" \
 # LIBS="-ldragon -lc -ldragonsys" \
-# ./configure --host=mips64-elf --prefix=$N64_INST
-# make
-# make install
+./configure --host=mips64-elf --with-cpu=mips64vr4300 --prefix=$N64_INST
+make
+make install
