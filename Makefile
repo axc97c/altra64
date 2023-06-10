@@ -1,16 +1,13 @@
-#
-# Copyright (c) 2017 The Altra64 project contributors
-# See LICENSE file in the project root for full license information.
-#
-
 PROG_NAME = OS64
-
-.DEFAULT_GOAL := $(PROG_NAME)
-
-# include $(N64_INST)/include/n64.mk
-
 HEADERNAME = header.ed64
 HEADERTITLE = "EverDrive OS"
+
+# include $(N64_INST)/include/n64.mk
+ROOTDIR = $(N64_INST)
+GCCN64PREFIX = $(ROOTDIR)/bin/mips64-elf-
+CHKSUM64PATH = $(ROOTDIR)/bin/chksum64
+MKDFSPATH = $(ROOTDIR)/bin/mkdfs
+N64TOOL = $(ROOTDIR)/bin/n64tool
 
 SRCDIR = ./src
 INCDIR = ./inc
@@ -20,6 +17,7 @@ BINDIR = ./bin
 TOOLSDIR = ./tools
 
 LINK_FLAGS = -O3 -L$(ROOTDIR)/lib -L$(ROOTDIR)/mips64-elf/lib -ldragon -lmikmod -lyaml -lc -lm -ldragonsys $(LIBS) -Tn64.ld
+
 CFLAGS = -std=gnu99 -march=vr4300 -mtune=vr4300 -O3 -I$(INCDIR) -I$(ROOTDIR)/include -I$(ROOTDIR)/mips64-elf/include -lpthread -lrt -D_REENTRANT -DUSE_TRUETYPE $(SET_DEBUG)
 ASFLAGS = -mtune=vr4300 -march=vr4300
 CC = $(GCCN64PREFIX)gcc
@@ -51,12 +49,10 @@ $(PROG_NAME).dfs:
 	$(MKDFSPATH) $(BINDIR)/$(PROG_NAME).dfs $(RESDIR)/filesystem/
 
 all: $(PROG_NAME).v64
-.PHONY: all
 
 debug: $(PROG_NAME).v64
 
 debug: SET_DEBUG=-DDEBUG
 
 clean:
-	$(rm -f $(BINDIR)/*.v64 $(BINDIR)/*.elf $(OBJDIR)/*.o $(BINDIR)/*.bin $(BINDIR)/*.dfs)
-.PHONY: clean
+	rm -f $(BINDIR)/*.v64 $(BINDIR)/*.elf $(OBJDIR)/*.o $(BINDIR)/*.bin $(BINDIR)/*.dfs
