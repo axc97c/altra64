@@ -49,7 +49,7 @@
 #include "menu.h"
 #include "cic.h"
 
-#define ED64PLUS
+//#define ED64PLUS - FIXME: move to makefile!!!
 
 #ifdef ED64PLUS
 #define ED64_FIRMWARE_PATH "ED64P"
@@ -4614,7 +4614,7 @@ int main(void)
                 break;
         }
 
-        init_interrupts();
+        //init_interrupts();
 
         if (sound_on)
         {

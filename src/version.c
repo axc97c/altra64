@@ -5,7 +5,7 @@
 
 #include "version.h"
 
-#define ALTRA64_VERSION "0.2.0.3 beta"
+#define ALTRA64_VERSION "2.0.0.ALPHA"
 
 const char* Altra64_GetVersionString(void)
 {

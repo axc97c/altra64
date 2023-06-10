@@ -1,0 +1,23 @@
+{
+    "name": "Altra64-menu",
+    "build": {
+        "dockerfile": "Dockerfile"
+    },
+    "mounts": [
+        "source=altra64-menu-bashhistory,target=/commandhistory,type=volume"
+    ],
+    "postCreateCommand": "cd ./libdragon && ./build.sh",
+    "customizations": {
+        "vscode": {
+            "extensions": [
+                "ms-vscode.cpptools",
+                "ms-vscode.makefile-tools"
+            ],
+            "settings": {
+                "git.ignoredRepositories": [
+                    "libdragon"
+                ]
+            }
+        }
+    }
+}
