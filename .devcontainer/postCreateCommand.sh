@@ -1,2 +1,2 @@
-cd $(pwd)/libdragon && ./build.sh
-cd $(pwd)/lib && ./install-libs.sh
+cd ./libdragon && ./build.sh
+# cd ./lib && ./install-libs.sh
