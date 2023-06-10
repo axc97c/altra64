@@ -15,7 +15,9 @@
             ],
             "settings": {
                 "git.ignoredRepositories": [
-                    "libdragon"
+                    "libdragon",
+                    "lib/libyaml",
+                    "lib/libmad"
                 ]
             }
         }
