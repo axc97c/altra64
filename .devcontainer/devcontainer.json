@@ -6,7 +6,7 @@
     "mounts": [
         "source=altra64-menu-bashhistory,target=/commandhistory,type=volume"
     ],
-    "postCreateCommand": "cd ./libdragon && ./build.sh && cd ../lib && ./install-libs.sh",
+    "postCreateCommand": "./.devcontainer/postCreateCommand.sh",
     "customizations": {
         "vscode": {
             "extensions": [
