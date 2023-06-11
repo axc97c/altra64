@@ -8,8 +8,8 @@ cd ./libyaml
 ./bootstrap
 CFLAGS="-std=gnu99 -march=vr4300 -mtune=vr4300" \
 LDFLAGS="-L$(N64_INST)/lib -Tn64.ld" \
-LIBS="-ldragon -lc -ldragonsys"
-./configure --host=mips64-elf --with-cpu=mips64vr4300 --prefix=$N64_INST
+LIBS="-ldragon -lc -ldragonsys -lnosys"
+./configure --host=mips64-elf --prefix=$N64_INST
 make
 make install
 
