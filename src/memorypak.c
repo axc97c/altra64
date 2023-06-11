@@ -10,7 +10,7 @@
 #include "types.h"
 #include "mempak.h"
 #include "memorypak.h"
-#include "ff.h"
+#include <fatfs/ff.h>
 #include "menu.h"
 #include "debug.h"
 #include "strlib.h"
