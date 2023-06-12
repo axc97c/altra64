@@ -6,23 +6,24 @@ cd .. # exit libdragon dir.
 
 cd ./lib
 
+echo $N64_INST
+
 # install libyaml
 cd ./libyaml
 
-ls
-
-sh ./bootstrap CFLAGS="-std=gnu99 -march=vr4300 -mtune=vr4300" LDFLAGS="-L$N64_INST/lib -Tn64.ld" LIBS="-ldragon -lc -ldragonsys"
-./configure --host=mips64-elf --prefix=$N64_INST
+exec autoreconf -fvi
+CFLAGS="-std=gnu99 -march=vr4300 -mtune=vr4300 -I$N64_INST/mips64-elf/include" \
+LDFLAGS="-L$N64_INST/mips64-elf/lib" \
+./configure --prefix=$N64_INST/lib # --host=mips64-elf
 make
 make install
 
 # cd ..
 # # install libmad (custom version)
 # cd ./libmad
-# #export PATH=$PATH:$N64_INST/bin
 # CFLAGS="-std=gnu99 -march=vr4300 -mtune=vr4300" \
-# LDFLAGS="-L$N64_INST/lib -Tn64ld.x" \
+# LDFLAGS="-L$N64_INST/mips64-elf/lib" \
 # LIBS="-ldragon -lc -ldragonsys" \
-# ./configure --host=mips64-elf --prefix=$N64_INST
+# ./configure --host=mips64-elf --prefix=$N64_INST/lib
 # make
 # make install
