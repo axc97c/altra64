@@ -2,9 +2,15 @@
 
 Alternative Everdrive64 menu
 
-`Altra64` is an open source menu for [Everdrive64](http://krikzz.com/) and ed64+ and is based on a fork of alt64 which was
-originally written by saturnu, and released on the
-[Everdrive64 forum](http://krikzz.com/forum/index.php?topic=816.0).
+`Altra64` is based on a fork of `alt64` that was originally written by saturnu, and released on the [Everdrive64 forum](http://krikzz.com/forum/index.php?topic=816.0). 
+After a period of inactivity, and since there was no up-to-date source controlled version, the project was forked to GitHub in 2017 and after significant changes, renamed.
+It currently works with the following OEM flashcarts:
+* V1
+* V2
+* V2.5
+* V3
+
+It has since been adjusted to work on the ed64+ clone.
 
 ## Setup
 For some reason (if you use github desktop), there are some issues with cloning the repo.
@@ -13,6 +19,8 @@ To work around (if you receive a fatal error) use the command line, e.g.:
 `cd altra64`
 `git submodule init`
 `git submodule update`
+
+For some reason libyaml might cause issues in docker due to windows line endings. It works without changes in the CI.
 
 ## Building
 

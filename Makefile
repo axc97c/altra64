@@ -5,7 +5,7 @@
 
 PROG_NAME = OS64
 HEADERNAME = header.ed64
-HEADERTITLE = "Altra64 Menu" # FIXME: the ED64 might rely on the header being: "EverDrive OS"
+N64_ROM_TITLE = "Altra64 Menu" # FIXME: the ED64 might rely on the header being: "EverDrive OS"
 
 # include $(N64_INST)/include/n64.mk
 ROOTDIR = $(N64_INST)
@@ -36,7 +36,7 @@ OBJECTS = $(SOURCES:$(SRCDIR)/%.c=$(OBJDIR)/%.o)
 $(PROG_NAME).v64: $ $(PROG_NAME).elf $(PROG_NAME).dfs
 	$(OBJCOPY) $(BINDIR)/$(PROG_NAME).elf $(BINDIR)/$(PROG_NAME).bin -O binary
 	rm -f $(BINDIR)/$(PROG_NAME).v64
-	$(N64TOOL) -l 4M -t $(HEADERTITLE) -h $(RESDIR)/$(HEADERNAME) -o $(BINDIR)/$(PROG_NAME).v64 $(BINDIR)/$(PROG_NAME).bin -s 1M $(BINDIR)/$(PROG_NAME).dfs
+	$(N64TOOL) -l 4M -t $(N64_ROM_TITLE) -h $(RESDIR)/$(HEADERNAME) -o $(BINDIR)/$(PROG_NAME).v64 $(BINDIR)/$(PROG_NAME).bin -s 1M $(BINDIR)/$(PROG_NAME).dfs
 	$(CHKSUM64PATH) $(BINDIR)/$(PROG_NAME).v64
 
 $(PROG_NAME).elf : $(OBJECTS)
@@ -47,23 +47,27 @@ $(OBJECTS): $(OBJDIR)/%.o : $(SRCDIR)/%.c
 	@mkdir -p $(OBJDIR)
 	$(CC) $(CFLAGS) -c $< -o $@
 
-copy: $(PROG_NAME).v64
-	sh $(TOOLSDIR)/upload.sh
+# copy: $(PROG_NAME).v64
+# 	sh $(TOOLSDIR)/upload.sh
 
 $(PROG_NAME).dfs:
 	$(MKDFSPATH) $(BINDIR)/$(PROG_NAME).dfs $(RESDIR)/filesystem/
 
 all: $(PROG_NAME).v64
 
-ed64p: ed64p/$(PROG_NAME).v64
+# ed64: $(PROG_NAME).v64
+# 	@mkdir -p $(BINDIR)/ed64/
+# 	-DED64
+
+ed64p: $(PROG_NAME).v64
 	-DED64PLUS
 
-sc64: sc64/$(PROG_NAME).v64
-	-DSC64
+# sc64: $(PROG_NAME).v64
+# 	@mkdir -p $(BINDIR)/sc64/
+# 	-DSC64
 
 debug: $(PROG_NAME).v64
-
-debug: SET_DEBUG=-DDEBUG
+	SET_DEBUG=-DDEBUG
 
 clean:
 	rm -f $(BINDIR)/*.v64 $(BINDIR)/*.elf $(OBJDIR)/*.o $(BINDIR)/*.bin $(BINDIR)/*.dfs
