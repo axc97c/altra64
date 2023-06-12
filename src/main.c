@@ -6,6 +6,7 @@
 
 #include <stdio.h>
 #include <stdint.h>
+#include <stdbool.h>
 #include <stdlib.h>
 #include <malloc.h>
 #include <string.h>
@@ -48,8 +49,6 @@
 #include "memorypak.h"
 #include "menu.h"
 #include "cic.h"
-
-//#define ED64PLUS - FIXME: move to makefile!!!
 
 #ifdef ED64PLUS
 #define ED64_FIRMWARE_PATH "ED64P"
@@ -4672,8 +4671,8 @@ int main(void)
         }
 
         //todo: if bgm is enabled, we should start it...
-        if (sound_on && bgm_on){
-        sndPlayBGM("rom://sounds/bgm21.it");
+        if (sound_on && bgm_on) {
+            sndPlayBGM("rom://sounds/bgm21.it");
         }
         border_color_1 = translate_color(border_color_1_s);
         border_color_2 = translate_color(border_color_2_s);
@@ -4719,8 +4718,9 @@ int main(void)
         //system main-loop with controller inputs-scan
         for ( ;; )
         {
-            if (sound_on)
+            if (sound_on) {
                 sndUpdate();
+            }
 
             handleInput(disp, contr);
 
@@ -4739,8 +4739,9 @@ int main(void)
 
             if (input_mapping == char_input)
             {
-                while (!(disp = display_lock()))
+                while (!(disp = display_lock())) {
                     ;
+                }
 
                 graphics_draw_sprite(disp, 0, 0, contr);
                 /* Set the text output color */
@@ -4757,14 +4758,18 @@ int main(void)
 
                 graphics_draw_text(disp, 208, 206, "press START");
 
-                if (set == 1)
+                if (set == 1) {
                     drawSet1(disp);
-                if (set == 2)
+                }
+                if (set == 2) {
                     drawSet2(disp);
-                if (set == 3)
+                }
+                if (set == 3) {
                     drawSet3(disp);
-                if (set == 4)
+                }
+                if (set == 4) {
                     drawSet4(disp);
+                }
 
                 drawTextInput(disp, input_text);
 
@@ -4780,7 +4785,8 @@ int main(void)
         printf("Filesystem failed to start!\n");
         f_mount(0, "", 0);                     /* Unmount the default drive */
         free(fs);                              /* Here the work area can be discarded */
-        for ( ;; )
+        for ( ;; ) {
             ; //never leave!
+        }
     }
 }
