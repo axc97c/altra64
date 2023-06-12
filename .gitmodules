@@ -1,6 +1,7 @@
 [submodule "libdragon"]
 	path = libdragon
 	url = https://github.com/DragonMinded/libdragon.git
+	branch = unstable
 [submodule "lib/libyaml"]
 	path = lib/libyaml
 	url = https://github.com/yaml/libyaml
