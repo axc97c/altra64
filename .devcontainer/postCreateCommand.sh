@@ -4,4 +4,4 @@ sed -i -- 's|#define FF_USE_STRFUNC	0|#define FF_USE_STRFUNC	1|g' libdragon/src/
 cd ./libdragon && ./build.sh
 cd .. # exit libdragon dir.
 
-cd ./lib && ./build.sh
+cd ./lib && chmod +x ./build.sh && ./build.sh
