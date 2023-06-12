@@ -5,7 +5,7 @@
 
 PROG_NAME = OS64
 HEADERNAME = header.ed64
-HEADERTITLE = "EverDrive OS"
+HEADERTITLE = "Altra64 Menu" # FIXME: the ED64 might rely on the header being: "EverDrive OS"
 
 # include $(N64_INST)/include/n64.mk
 ROOTDIR = $(N64_INST)
@@ -54,6 +54,12 @@ $(PROG_NAME).dfs:
 	$(MKDFSPATH) $(BINDIR)/$(PROG_NAME).dfs $(RESDIR)/filesystem/
 
 all: $(PROG_NAME).v64
+
+ed64p: ed64p/$(PROG_NAME).v64
+    -DED64PLUS
+
+sc64: sc64/$(PROG_NAME).v64
+    -DSC64
 
 debug: $(PROG_NAME).v64
 
