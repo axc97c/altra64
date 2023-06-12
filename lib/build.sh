@@ -10,64 +10,14 @@ if [[ -z ${N64_INST-} ]]; then
   exit 1
 fi
 
-if [[ $OSTYPE == 'darwin'* ]]; then
-  if command -v brew >/dev/null; then
-    brew install libpng
-    CFLAGS="-I$(brew --prefix)/include"
-    LDFLAGS="-L$(brew --prefix)/lib"
-  fi
-fi
-
-CFLAGS=${CFLAGS:-}; export CFLAGS
-LDFLAGS=${LDFLAGS:-}; export LDFLAGS
-
-makeWithParams(){
-  make -j"${JOBS}" "$@" || \
-    sudo env N64_INST="$N64_INST" CFLAGS="$CFLAGS" LDFLAGS="$LDFLAGS" \
-      make -j"${JOBS}" "$@"
-}
-
-# Limit the number of make jobs to the number of CPUs
-JOBS="${JOBS:-$(getconf _NPROCESSORS_ONLN)}"
-JOBS="${JOBS:-1}" # If getconf returned nothing, default to 1
-
-# # Specify where to get libmikmod from and where to put it
-# LIBMIKMOD_REPO=https://github.com/networkfusion/libmikmod.git
-# LIBMIKMOD_COMMIT=738b1e8b11b470360b1b919680d1d88429d9d174
-# LIBMIKMOD_DIR=/tmp/libmikmod
-
-# # Clean, build, and install libdragon + tools
-# makeWithParams clobber
-# makeWithParams install tools-install
-
-# # Remove the cloned libmikmod repo if it already exists
-# [ -d "$LIBMIKMOD_DIR" ] && rm -Rf $LIBMIKMOD_DIR
-# # Clone, compile, and install libmikmod
-# git clone $LIBMIKMOD_REPO $LIBMIKMOD_DIR
-# pushd $LIBMIKMOD_DIR/n64
-# git checkout $LIBMIKMOD_COMMIT
-# makeWithParams
-# makeWithParams install
-# popd
-# rm -Rf $LIBMIKMOD_DIR
-
-# # Build examples and tests - libdragon must be already installed at this point,
-# # so first clobber the build to make sure that everything works against the
-# # installed version rather than using local artifacts.
-# makeWithParams clobber
-# makeWithParams examples
-# makeWithParams test
-
-
 echo Building libmad.
 pushd libmad
-# install libmad (custom version)
 CC="$N64_INST/bin/mips64-elf-gcc" \
 LD="$N64_INST/bin/mips64-elf-ld" \
 CFLAGS="-std=c99 -march=vr4300 -mtune=vr4300 -I$N64_INST/mips64-elf/include" \
 LDFLAGS="-L$N64_INST/lib -Tn64.ld" \
 LIBS="-ldragon -lc -ldragonsys" \
-./configure --host=mips64-elf --prefix="$N64_INST/lib"
+./configure --host=mips64-elf --prefix="$N64_INST"
 make
 make install
 # makeWithParams
@@ -76,16 +26,16 @@ make install
 popd
 echo Finished building libmad.
 
-# echo Building libyaml.
-# pushd libyaml
-# exec autoreconf -fvi
-# CC="$N64_INST/bin/mips64-elf-gcc" \
-# LD="$N64_INST/bin/mips64-elf-ld" \
-# CFLAGS="-std=c99 -march=vr4300 -mtune=vr4300 -I$N64_INST/mips64-elf/include" \
-# LDFLAGS="-L$N64_INST/lib -Tn64.ld" \
-# LIBS="-ldragon -lc -ldragonsys" \
-# ./configure --host=mips64-elf --prefix=$N64_INST/lib
-# make
-# make install
-# popd
-# echo Finished building libyaml.
+echo Building libyaml.
+pushd libyaml
+./bootstrap
+export PATH=$PATH:$N64_INST/bin
+CFLAGS="-std=gnu99 -march=vr4300 -mtune=vr4300" \
+LDFLAGS="-L$N64_INST/lib -Tn64.ld" \
+LIBS="-ldragon -lc -ldragonsys -lnosys" \
+./configure --host=mips64-elf --prefix=$N64_INST
+make
+make install
+
+popd
+echo Finished building libyaml.
