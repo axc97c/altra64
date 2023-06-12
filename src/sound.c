@@ -41,29 +41,29 @@ SBYTE voiceSFX;
 
 void sndInit(void)
 {
-    samples = hashtable_create();
+    // !!!!!!! FIXME !!!!!!!
+    // samples = hashtable_create();
 
-    /* register all the drivers */
-    MikMod_RegisterAllDrivers();
-    MikMod_RegisterAllLoaders();
+    // /* register all the drivers */
+    // MikMod_RegisterAllDrivers();
+    // MikMod_RegisterAllLoaders();
 
-    /* initialize the library */
-    md_mode = 0;
-    md_mode |= DMODE_16BITS;
-    md_mode |= DMODE_SOFT_MUSIC;
-    md_mode |= DMODE_SOFT_SNDFX;
-    md_mode |= DMODE_INTERP;
+    // /* initialize the library */
+    // md_mode = 0;
+    // md_mode |= DMODE_16BITS;
+    // md_mode |= DMODE_SOFT_MUSIC;
+    // md_mode |= DMODE_SOFT_SNDFX;
+    // md_mode |= DMODE_INTERP;
 
-    md_mixfreq = audio_get_frequency();
+    // md_mixfreq = audio_get_frequency();
 
-    MikMod_Init("");
+    // MikMod_Init("");
 
-    /* reserve 2 voices for sound effects */
-    MikMod_SetNumVoices(-1, 2);
+    // /* reserve 2 voices for sound effects */
+    // MikMod_SetNumVoices(-1, 2);
 
-    /* get ready to play */
-    MikMod_EnableOutput();
-
+    // /* get ready to play */
+    // MikMod_EnableOutput();
 
 }
 
