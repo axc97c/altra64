@@ -11,6 +11,13 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include: [
+          { flashcart: ed64 },
+          { flashcart: ed64p }
+        ]
 
     steps:
 
@@ -31,64 +38,12 @@ jobs:
         with:
           push: never
           runCmd: |
-            mkdir build
-            mkdir output
-            # TODO: split this to use params for each flashcart type.
-            make
-            make ed64p
+            make ${{ matrix.flashcart }
 
       - name: Upload artifact
         uses: actions/upload-artifact@v3
         with:
-          name: Altra64-Menu
+          name: Altra64-Menu-${{ matrix.flashcart}-ROM
           path: |
             ./bin/**/OS64.v64
-  #          ./build/OS64.elf
-
-  # minify-sc64-menu:
-  #   runs-on: ubuntu-latest
-  #   needs: build
-
-  #   steps:
-
-  #     - name: Setup python
-  #       uses: actions/setup-python@v4
-  #       with:
-  #         python-version: '3.11.x'
-
-  #     - uses: actions/checkout@v3
-  #       with:
-  #         fetch-depth: 1 # we only require the last check-in, unless we want to create a changelog.
-      
-  #     - name: Download ROM artifact
-  #       id: download-rom-artifact
-  #       uses: actions/download-artifact@v3
-  #       with:
-  #         name: N64FlashcartMenu
-  #         path: ./
-
-  #     - name: Finalize rom
-  #       run: |
-  #         # make all
-  #         python ./tools/sc64/minify.py ./build/N64FlashcartMenu.elf ./output/N64FlashcartMenu.z64 ./output/sc64menu.n64
-  #       continue-on-error: false
-
-  #     - name: Upload artifact
-  #       uses: actions/upload-artifact@v3
-  #       with:
-  #         name: SC64-Menu
-  #         path: |
-  #           ./output/sc64menu.n64
-  #         if-no-files-found: ignore
-
-
-  # release-sc64-menu:
-  #   runs-on: ubuntu-latest
-  #   needs: minify-sc64-menu
-
-  #   steps:
-  #     - name: Generate release
-  #       if: github.event_name == 'release' && github.event.action == 'created'
-  #       run: |
-  #         echo "still release preview. Check actions for build assets."
-
+  #          ./bin/OS64.elf

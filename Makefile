@@ -4,15 +4,41 @@
 #
 
 PROG_NAME = OS64
-HEADERNAME = header.ed64
-N64_ROM_TITLE = "Altra64 Menu" # FIXME: the ED64 might rely on the header being: "EverDrive OS"
+N64_ROM_TITLE = "EverDrive OS" #"Altra64 Menu"
+ROM_EXT = "v64"
 
 # include $(N64_INST)/include/n64.mk
-ROOTDIR = $(N64_INST)
-GCCN64PREFIX = $(ROOTDIR)/bin/mips64-elf-
-CHKSUM64PATH = $(ROOTDIR)/bin/chksum64
-MKDFSPATH = $(ROOTDIR)/bin/mkdfs
-N64TOOL = $(ROOTDIR)/bin/n64tool
+
+
+# Override this to use a toolchain installed separately from libdragon
+N64_GCCPREFIX ?= $(N64_INST)
+N64_ROOTDIR = $(N64_INST)
+N64_BINDIR = $(N64_ROOTDIR)/bin
+N64_INCLUDEDIR = $(N64_ROOTDIR)/mips64-elf/include
+N64_LIBDIR = $(N64_ROOTDIR)/mips64-elf/lib
+N64_HEADERPATH = $(N64_LIBDIR)/header
+N64_GCCPREFIX_TRIPLET = $(N64_ROOTDIR)/bin/mips64-elf-
+
+COMMA:=,
+
+N64_CC = $(N64_GCCPREFIX_TRIPLET)gcc
+N64_CXX = $(N64_GCCPREFIX_TRIPLET)g++
+N64_AS = $(N64_GCCPREFIX_TRIPLET)as
+N64_AR = $(N64_GCCPREFIX_TRIPLET)ar
+N64_LD = $(N64_GCCPREFIX_TRIPLET)ld
+N64_OBJCOPY = $(N64_GCCPREFIX_TRIPLET)objcopy
+N64_OBJDUMP = $(N64_GCCPREFIX_TRIPLET)objdump
+N64_SIZE = $(N64_GCCPREFIX_TRIPLET)size
+N64_NM = $(N64_GCCPREFIX_TRIPLET)nm
+
+N64_CHKSUM = $(N64_BINDIR)/chksum64
+N64_ED64ROMCONFIG = $(N64_BINDIR)/ed64romconfig
+N64_MKDFS = $(N64_BINDIR)/mkdfs
+N64_TOOL = $(N64_BINDIR)/n64tool
+N64_SYM = $(N64_BINDIR)/n64sym
+N64_AUDIOCONV = $(N64_BINDIR)/audioconv64
+
+
 
 SRCDIR = ./src
 INCDIR = ./inc
@@ -21,53 +47,48 @@ OBJDIR = ./obj
 BINDIR = ./bin
 TOOLSDIR = ./tools
 
-LINK_FLAGS = -O3 -L$(ROOTDIR)/lib -L$(ROOTDIR)/mips64-elf/lib -ldragon -lmad -lmikmod -lyaml -lc -lm -ldragonsys $(LIBS) -Tn64.ld
+LINK_FLAGS = -O3 -L$(N64_ROOTDIR)/lib -L$(N64_LIBDIR) -ldragon -lmad -lmikmod -lyaml -lc -lm -ldragonsys $(LIBS) -Tn64.ld
 
-CFLAGS = -std=gnu99 -march=vr4300 -mtune=vr4300 -O3 -I$(INCDIR) -I$(ROOTDIR)/include -I$(ROOTDIR)/mips64-elf/include -lpthread -lrt -D_REENTRANT -DUSE_TRUETYPE $(SET_DEBUG)
+CFLAGS = -std=gnu99 -march=vr4300 -mtune=vr4300 -O3 -I$(INCDIR) -I$(N64_ROOTDIR)/include -I$(N64_INCLUDEDIR) -lpthread -lrt -D_REENTRANT -DUSE_TRUETYPE $(SET_DEBUG)
 ASFLAGS = -mtune=vr4300 -march=vr4300
-CC = $(GCCN64PREFIX)gcc
-AS = $(GCCN64PREFIX)as
-LD = $(GCCN64PREFIX)ld
-OBJCOPY = $(GCCN64PREFIX)objcopy
+
 
 SOURCES := $(wildcard $(SRCDIR)/*.c)
 OBJECTS = $(SOURCES:$(SRCDIR)/%.c=$(OBJDIR)/%.o)
 
-$(PROG_NAME).v64: $ $(PROG_NAME).elf $(PROG_NAME).dfs
-	$(OBJCOPY) $(BINDIR)/$(PROG_NAME).elf $(BINDIR)/$(PROG_NAME).bin -O binary
+$(PROG_NAME).$(ROM_EXT): $ $(PROG_NAME).elf $(PROG_NAME).dfs
+	$(N64_OBJCOPY) $(BINDIR)/$(PROG_NAME).elf $(BINDIR)/$(PROG_NAME).bin -O binary
 	rm -f $(BINDIR)/$(PROG_NAME).v64
-	$(N64TOOL) -l 4M -t $(N64_ROM_TITLE) -h $(RESDIR)/$(HEADERNAME) -o $(BINDIR)/$(PROG_NAME).v64 $(BINDIR)/$(PROG_NAME).bin -s 1M $(BINDIR)/$(PROG_NAME).dfs
-	$(CHKSUM64PATH) $(BINDIR)/$(PROG_NAME).v64
+	$(N64_TOOL) -l 4M -t $(N64_ROM_TITLE) -h $(N64_HEADERPATH) -o $(BINDIR)/$(PROG_NAME).$(ROM_EXT) $(BINDIR)/$(PROG_NAME).bin -s 1M $(BINDIR)/$(PROG_NAME).dfs
+	$(N64_CHKSUM) $(BINDIR)/$(PROG_NAME).$(ROM_EXT)
 
 $(PROG_NAME).elf : $(OBJECTS)
 	@mkdir -p $(BINDIR)
-	$(LD) -o $(BINDIR)/$(PROG_NAME).elf $(OBJECTS) $(LINK_FLAGS)
+	$(N64_LD) -o $(BINDIR)/$(PROG_NAME).elf $(OBJECTS) $(LINK_FLAGS)
 
 $(OBJECTS): $(OBJDIR)/%.o : $(SRCDIR)/%.c
 	@mkdir -p $(OBJDIR)
-	$(CC) $(CFLAGS) -c $< -o $@
+	$(N64_CC) $(CFLAGS) -c $< -o $@
 
-# copy: $(PROG_NAME).v64
+# copy: $(PROG_NAME).$(ROM_EXT)
 # 	sh $(TOOLSDIR)/upload.sh
 
 $(PROG_NAME).dfs:
-	$(MKDFSPATH) $(BINDIR)/$(PROG_NAME).dfs $(RESDIR)/filesystem/
+	$(N64_MKDFS) $(BINDIR)/$(PROG_NAME).dfs $(RESDIR)/filesystem/
 
-all: $(PROG_NAME).v64
+all: $(PROG_NAME).$(ROM_EXT)
 
-# ed64: $(PROG_NAME).v64
-# 	@mkdir -p $(BINDIR)/ed64/
-# 	-DED64
+ed64: $(PROG_NAME).$(ROM_EXT)
 
-ed64p: $(PROG_NAME).v64
+ed64p: $(PROG_NAME).$(ROM_EXT)
 	-DED64PLUS
 
-# sc64: $(PROG_NAME).v64
+# sc64: $(PROG_NAME).$(ROM_EXT)
 # 	@mkdir -p $(BINDIR)/sc64/
 # 	-DSC64
 
-debug: $(PROG_NAME).v64
+debug: $(PROG_NAME).$(ROM_EXT)
 	SET_DEBUG=-DDEBUG
 
 clean:
-	rm -f $(BINDIR)/*.v64 $(BINDIR)/*.elf $(OBJDIR)/*.o $(BINDIR)/*.bin $(BINDIR)/*.dfs
+	rm -f $(BINDIR)/*.$(ROM_EXT) $(BINDIR)/*.elf $(OBJDIR)/*.o $(BINDIR)/*.bin $(BINDIR)/*.dfs
