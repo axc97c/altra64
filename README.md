@@ -1,10 +1,11 @@
 # Altra64
 
-Alternative Everdrive64 menu
+An Open Source N64 FlashCart menu
 
 `Altra64` is based on a fork of `alt64` that was originally written by saturnu, and released on the [Everdrive64 forum](http://krikzz.com/forum/index.php?topic=816.0). 
-After a period of inactivity, and since there was no up-to-date source controlled version, the project was forked to GitHub in 2017 and after significant changes, renamed.
-It currently works with the following OEM flashcarts:
+After a period of inactivity, and since there was no up-to-date source controlled version, the project was forked to GitHub in 2017 and after significant changes, and renamed to Altra64 (a poor take on Alt and Ultra).
+
+It currently works with the following OEM Everdrive 64 flashcarts:
 * V1
 * V2
 * V2.5
@@ -20,11 +21,9 @@ To work around (if you receive a fatal error) use the command line, e.g.:
 `git submodule init`
 `git submodule update`
 
-For some reason libyaml might cause issues in docker due to windows line endings. It works without changes in the CI.
-
 ## Building
 
-You can use dev containers within VSCode.
+You can use a devcontainer within VSCode.
 Click the blue button in the bottom left corner and "reopen in container".
 It will take a few minutes on the first run to initialize.
 
@@ -32,9 +31,7 @@ It will take a few minutes on the first run to initialize.
 
 To build the Rom
 
-from the projects root directory, using a dev container, you can open a bash terminal and run `make`
-
-
+from the projects root directory, using a dev container, you can open a `bash` terminal and run `make`
 
 If it all worked, you will find `OS64.v64` in the `bin` directory.
 
@@ -43,6 +40,14 @@ If it all worked, you will find `OS64.v64` in the `bin` directory.
 
 Finally, we can clean the build objects from the project
 
-from the projects root directory, using a dev container, you can open a bash terminal and run `make clean`
+from the projects root directory, using a dev container, you can open a `bash` terminal and run `make clean`
 
-Enjoy!
+
+## Contributions
+
+Contributions are welcome. Make sure you add your name to `CONTRIBUTIONS.md` as part of your PR.
+
+
+## LICENSE
+
+TBD!

@@ -3,7 +3,7 @@
 # See LICENSE file in the project root for full license information.
 #
 
-PROG_NAME = OS64
+PROG_NAME ?= OS64
 N64_ROM_TITLE = "EverDrive OS" #"Altra64 Menu"
 ROM_EXT = "v64"
 
