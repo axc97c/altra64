@@ -3197,7 +3197,6 @@ void loadFile(display_context_t disp)
             result = f_open(&file, "/"ED64_FIRMWARE_PATH"/LASTROM.CFG", FA_WRITE | FA_CREATE_ALWAYS);
             if (result == FR_OK)
             {
-
                 f_puts (
                     name_file, /* [IN] String */
                     &file           /* [IN] File object */
