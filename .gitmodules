@@ -8,3 +8,4 @@
 [submodule "lib/libmad"]
 	path = lib/libmad
 	url = https://github.com/n64-tools/libmad
+	branch = master
