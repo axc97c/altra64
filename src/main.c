@@ -150,7 +150,7 @@ u16 cursor_history[32];
 u16 cursor_history_pos = 0;
 
 u8 empty = 0;
-// int mp3playing = 0;
+int mp3playing = 0;
 
 FATFS *fs;
 
@@ -3171,8 +3171,8 @@ void loadFile(display_context_t disp)
         ft = 5;
     else if (!strcmp(extension, "MSX") || !strcmp(extension, "ROM"))
         ft = 6;
-    // else if (!strcmp(extension, "MP3"))
-    //     ft = 7;
+    else if (!strcmp(extension, "MP3"))
+        ft = 7;
 
     if (ft != 7 || ft != 2)
     {
@@ -3257,33 +3257,33 @@ void loadFile(display_context_t disp)
         loadmsx2rom(disp, name_file);
         display_show(disp);
         break;
-    // case 7:
-    // {
-    //     while (!(disp = display_lock()))
-    //     ;
-    //     clearScreen(disp);
-    //     drawShortInfoBox(disp, "      Loading...", 0);
-    //     display_show(disp);
-    //     long long start = 0, end = 0, curr, pause = 0, samples;
-    //     int rate = 44100, last_rate = 44100, channels = 2;
+    case 7:
+    {
+        while (!(disp = display_lock()))
+        ;
+        clearScreen(disp);
+        drawShortInfoBox(disp, "      Loading...", 0);
+        display_show(disp);
+        long long start = 0, end = 0, curr, pause = 0, samples;
+        int rate = 44100, last_rate = 44100, channels = 2;
 
-    //     audio_init(44100, 8);
-    //     buf_size = audio_get_buffer_length() * 6;
-    //     buf_ptr = malloc(buf_size);
+        audio_init(44100, 8);
+        buf_size = audio_get_buffer_length() * 6;
+        buf_ptr = malloc(buf_size);
 
-    //     mp3_Start(name_file, &samples, &rate, &channels);
-    //     mp3playing = 1;
-    //     select_mode = 9;
+        mp3_Start(name_file, &samples, &rate, &channels);
+        mp3playing = 1;
+        select_mode = 9;
 
-    //     while (!(disp = display_lock()))
-    //     ;
-    //     clearScreen(disp);
-    //     drawShortInfoBox(disp, "    Playing MP3", 0);
-    //     display_show(disp);
-    //     input_mapping = mp3; //mp3 stop
+        while (!(disp = display_lock()))
+        ;
+        clearScreen(disp);
+        drawShortInfoBox(disp, "    Playing MP3", 0);
+        display_show(disp);
+        input_mapping = mp3; //mp3 stop
 
-    //     break;
-    // }
+        break;
+    }
     default:
         break;
     }
@@ -4511,26 +4511,26 @@ void handleInput(display_context_t disp, sprite_t *contr)
             input_mapping = file_manager;
             break;
 
-        // case mp3:
-        //     mp3_Stop();
-        //     mp3playing = 0;
-        //     audio_close();
-        //     free(buf_ptr);
-        //     buf_ptr = 0;
-        //     audio_init(44100, 8);
+        case mp3:
+            mp3_Stop();
+            mp3playing = 0;
+            audio_close();
+            free(buf_ptr);
+            buf_ptr = 0;
+            audio_init(44100, 8);
 
-        //   while (!(disp = display_lock()))
-        //       ;
+          while (!(disp = display_lock()))
+              ;
 
-        //   graphics_set_color(graphics_make_color(0xFF, 0xFF, 0xFF, 0xFF), graphics_make_color(0x00, 0x00, 0x00, 0x00));
-        //   new_scroll_pos(&cursor, &page, MAX_LIST, count);
-        //   clearScreen(disp);
-        //   display_show(disp);
+          graphics_set_color(graphics_make_color(0xFF, 0xFF, 0xFF, 0xFF), graphics_make_color(0x00, 0x00, 0x00, 0x00));
+          new_scroll_pos(&cursor, &page, MAX_LIST, count);
+          clearScreen(disp);
+          display_show(disp);
 
-        //   display_dir(list, cursor, page, MAX_LIST, count, disp);
-        //   input_mapping = file_manager;
-        //   display_show(disp);
-        //     break;
+          display_dir(list, cursor, page, MAX_LIST, count, disp);
+          input_mapping = file_manager;
+          display_show(disp);
+            break;
 
         default:
             while (!(disp = display_lock()))
@@ -4725,15 +4725,15 @@ int main(void)
 
             handleInput(disp, contr);
 
-            // if (mp3playing && audio_can_write())
-            // {
-            //     mp3playing = mp3_Update(buf_ptr, buf_size);
+            if (mp3playing && audio_can_write())
+            {
+                mp3playing = mp3_Update(buf_ptr, buf_size);
 
-            //     if (mp3playing)
-            //     {
-            //         audio_write((short *)buf_ptr);
-            //     }
-            // }
+                if (mp3playing)
+                {
+                    audio_write((short *)buf_ptr);
+                }
+            }
 
             if (input_mapping == file_manager)
                 sleep(60);
