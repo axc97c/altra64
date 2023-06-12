@@ -1,8 +1,8 @@
-// //
-// // Copyright (c) 2017 The Altra64 project contributors
-// // Portions (c) 2010 chillywilly (https://www.neoflash.com/forum/index.php?topic=6311.0)
-// // See LICENSE file in the project root for full license information.
-// //
+//
+// Copyright (c) 2017 The Altra64 project contributors
+// Portions (c) 2010 chillywilly (https://www.neoflash.com/forum/index.php?topic=6311.0)
+// See LICENSE file in the project root for full license information.
+//
 
 // #include <stdlib.h>
 // #include <stdio.h>
@@ -10,7 +10,7 @@
 // #include <libdragon.h>
 // #include <mad.h>
 // #include "mp3.h"
-// #include "ff.h"
+// #include <fatfs/ff.h>
 
 
 // static struct mad_stream Stream;
