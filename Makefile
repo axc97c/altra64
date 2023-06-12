@@ -56,10 +56,10 @@ $(PROG_NAME).dfs:
 all: $(PROG_NAME).v64
 
 ed64p: ed64p/$(PROG_NAME).v64
-    -DED64PLUS
+	-DED64PLUS
 
 sc64: sc64/$(PROG_NAME).v64
-    -DSC64
+	-DSC64
 
 debug: $(PROG_NAME).v64
 
