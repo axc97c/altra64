@@ -20,14 +20,14 @@ LIBS="-ldragon -lc -ldragonsys" \
 ./configure --host=mips64-elf --prefix="$N64_INST"
 make
 make install
-# makeWithParams
-# makeWithParams install
-
 popd
 echo Finished building libmad.
 
 echo Building libyaml.
 pushd libyaml
+# Fix line endings for linux (devcontainer).
+find . -type f -exec sed -i 's/\r$//' {} \;
+
 ./bootstrap
 export PATH=$PATH:$N64_INST/bin
 CFLAGS="-std=gnu99 -march=vr4300 -mtune=vr4300" \

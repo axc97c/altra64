@@ -35,7 +35,7 @@
 
 //sound
 #include "sound.h"
-// #include "mp3.h"
+#include "mp3.h"
 
 // YAML parser
 #include <yaml.h>
