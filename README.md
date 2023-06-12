@@ -6,6 +6,14 @@ Alternative Everdrive64 menu
 originally written by saturnu, and released on the
 [Everdrive64 forum](http://krikzz.com/forum/index.php?topic=816.0).
 
+## Setup
+For some reason (if you use github desktop), there are some issues with cloning the repo.
+To work around (if you receive a fatal error) use the command line, e.g.:
+`git clone -b develop-devcontainer https://github.com/networkfusion/altra64.git`
+`cd altra64`
+`git submodule init`
+`git submodule update`
+
 ## Building
 
 You can use dev containers within VSCode.
