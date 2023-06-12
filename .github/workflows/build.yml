@@ -41,8 +41,8 @@ jobs:
         with:
           name: Altra64-Menu
           path: |
-            ./output/OS64.v64
-            ./build/OS64.elf
+            ./bin/OS64.v64
+  #          ./build/OS64.elf
 
   # minify-sc64-menu:
   #   runs-on: ubuntu-latest
