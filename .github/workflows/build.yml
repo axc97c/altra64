@@ -38,12 +38,12 @@ jobs:
         with:
           push: never
           runCmd: |
-            make ${{ matrix.flashcart }
+            make ${{ matrix.flashcart }}
 
       - name: Upload artifact
         uses: actions/upload-artifact@v3
         with:
-          name: Altra64-Menu-${{ matrix.flashcart}-ROM
+          name: Altra64-Menu-${{ matrix.flashcart}}-ROM
           path: |
             ./bin/**/OS64.v64
   #          ./bin/OS64.elf
