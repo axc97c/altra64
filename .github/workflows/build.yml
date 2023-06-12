@@ -1,7 +1,7 @@
 name: build
 
 on:
-  push:
+  # push:
   pull_request:
   release:
     types:
@@ -35,13 +35,14 @@ jobs:
             mkdir output
             # TODO: split this to use params for each flashcart type.
             make
+            make ed64p
 
       - name: Upload artifact
         uses: actions/upload-artifact@v3
         with:
           name: Altra64-Menu
           path: |
-            ./bin/OS64.v64
+            ./bin/**/OS64.v64
   #          ./build/OS64.elf
 
   # minify-sc64-menu:
