@@ -213,13 +213,13 @@ sprite_t *background;   //background
 sprite_t *splashscreen; //splash screen
 
 //config file theme settings
-u32 border_color_1 = 0xFFFFFFFF; //hex 0xRRGGBBAA AA=transparenxy
-u32 border_color_2 = 0x3F3F3FFF;
-u32 box_color = 0x00000080;
-u32 selection_color = 0x6495ED60;
-u32 selection_font_color = 0xFFFFFFFF;
-u32 list_font_color = 0xFFFFFFFF;
-u32 list_dir_font_color = 0xFFFFFFFF;
+uint32_t border_color_1 = 0xFFFFFFFF; //hex 0xRRGGBBAA AA=transparenxy
+uint32_t border_color_2 = 0x3F3F3FFF;
+uint32_t box_color = 0x00000080;
+uint32_t selection_color = 0x6495ED60;
+uint32_t selection_font_color = 0xFFFFFFFF;
+uint32_t list_font_color = 0xFFFFFFFF;
+uint32_t list_dir_font_color = 0xFFFFFFFF;
 
 char *border_color_1_s;
 char *border_color_2_s;
@@ -1870,7 +1870,7 @@ int readConfigFile(void)
     }
 }
 
-int str2int(char data)
+uint32_t str2int(uint8_t data)
 {
     data -= '0';
     if (data > 9)
@@ -1879,7 +1879,7 @@ int str2int(char data)
     return data;
 }
 
-uint32_t translate_color(char *hexstring)
+uint32_t translate_color(uint8_t *hexstring)
 {
     int r = str2int(hexstring[0]) * 16 + str2int(hexstring[1]);
     int g = str2int(hexstring[2]) * 16 + str2int(hexstring[3]);
@@ -4555,8 +4555,11 @@ int main(void)
         int sj = evd_readReg(REG_CFG); // not sure if this is needed!
         int save_job = evd_readReg(REG_SAV_CFG); //TODO: or the firmware is V3
 
-        if (save_job != 0)
+        if (save_job != 0) {
             fast_boot = 1;
+        }
+
+        rdp_init();
 
         //not gamepads more or less the n64 hardware-controllers
         controller_init();
@@ -4670,6 +4673,7 @@ int main(void)
         }
 
         // !!!!!!! FIXME !!!!!!!
+        // We need to check if the strings are not null!
         // border_color_1 = translate_color(border_color_1_s);
         // border_color_2 = translate_color(border_color_2_s);
         // box_color = translate_color(box_color_s);
@@ -4742,9 +4746,8 @@ int main(void)
                     ;
                 }
 
-                // !!!!!!! FIXME !!!!!!!
-                // graphics_draw_sprite(disp, 0, 0, contr); //broken
-                // !!!!!!! FINISH FIXME !!!!!!!
+                graphics_draw_sprite(disp, 0, 0, contr);
+
                 /* Set the text output color */
                 graphics_set_color(0x0, 0xFFFFFFFF);
 
