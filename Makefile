@@ -55,7 +55,7 @@ CFLAGS += -march=vr4300 -mtune=vr4300 -I$(N64_INCLUDEDIR) -I$(INCDIR) -I$(N64_RO
 CFLAGS += -falign-functions=32   # NOTE: if you change this, also change backtrace() in backtrace.c
 CFLAGS += -ffunction-sections -fdata-sections -g -ffile-prefix-map=$(BINDIR)=
 CFLAGS += -DN64 -O2 -Wno-error=deprecated-declarations -fdiagnostics-color=always
-CFLAGS += -Wall #-Werror
+# CFLAGS += -Wall #-Werror
 ASFLAGS = -mtune=vr4300 -march=vr4300 -I$(N64_INCLUDEDIR)
 RSPASFLAGS = -march=mips1 -mabi=32 -Wa,--fatal-warnings -I$(N64_INCLUDEDIR)
 LDFLAGS = -g -L$(N64_LIBDIR) -L$(N64_ROOTDIR)/lib -ldragon $(EXTRA_LIBS) -lc -lm -ldragonsys -Tn64.ld --gc-sections # --wrap __do_global_ctors

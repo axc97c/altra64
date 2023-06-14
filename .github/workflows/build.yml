@@ -39,10 +39,18 @@ jobs:
           runCmd: |
             make ${{ matrix.flashcart }}
 
+      - name: Adjust ROM name (hack)
+        if: ${{ matrix.flashcart}} == 'ed64p'
+        uses: devcontainers/ci@v0.3
+        with:
+          push: never
+          runCmd: |
+            mv ./bin/OS64.v64 ./bin/OS64P.v64
+
       - name: Upload artifact
         uses: actions/upload-artifact@v3
         with:
           name: Altra64-Menu-${{ matrix.flashcart}}-ROM
           path: |
             ./bin/*.v64
-  #          ./bin/*.elf
+            ./bin/*.elf
