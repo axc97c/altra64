@@ -5,7 +5,7 @@
 
 @echo off
 cd ..
-set "fs=%cd%\res\filesystem\firmware"
+set "fs=%cd%\res\filesystem\ed64_firmware"
 set "lfs=%fs%"
 
 set "drive=%lfs:~0,1%"
@@ -109,16 +109,16 @@ echo "Linux rom dir is %rom%"
 :: Seek = offset converted to decimal / blocksize
 
 :: ED rev 2_old
-bash --verbose -c "dd skip=9479 count=3847 if=%rom% of=%lfs%/firmware_v2_old.bin bs=16"
+:: bash --verbose -c "dd skip=9479 count=3847 if=%rom% of=%lfs%/firmware_v2_old.rbf bs=16"
 
 :: ED rev 2.0 (default should return 0x214)
-bash --verbose -c "dd skip=5523 count=3954 if=%rom% of=%lfs%/firmware_v2.bin bs=16"
+bash --verbose -c "dd skip=5523 count=3954 if=%rom% of=%lfs%/firmware_v2.rbf bs=16"
 
 :: ED rev 2.5 (default should return 0x250)
-bash --verbose -c "dd skip=13327 count=4369 if=%rom% of=%lfs%/firmware_v2_5.bin bs=16"
+bash --verbose -c "dd skip=13327 count=4369 if=%rom% of=%lfs%/firmware_v2_5.rbf bs=16"
 
 :: ED rev 3 (default should return 0x300)
-bash --verbose -c "dd skip=17697 count=4449 if=%rom% of=%lfs%/firmware_v3.bin bs=16"
+bash --verbose -c "dd skip=17697 count=4449 if=%rom% of=%lfs%/firmware_v3.rbf bs=16"
 
 
 pause

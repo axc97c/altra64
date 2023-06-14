@@ -139,7 +139,6 @@ int toplist_reload = 1;
 int toplist_cursor = 0;
 char toplist15[15][256];
 
-int fat_initialized = 0;
 int exit_ok = 0;
 int boot_cic = 0;
 int boot_save = 0;
@@ -859,7 +858,7 @@ void updateFirmware(char *filename)
 }
 
 //everdrive init functions
-void configure()
+void ed64_configure()
 {
     u16 msg = 0;
     u8 buff[16];
@@ -890,13 +889,13 @@ void configure()
             switch(firm) //need to take into account different default firmware versions for each ED64 version
             {
                 case 0x0214:
-                updateFirmware("/firmware/firmware_v2.bin");
+                updateFirmware("/ed64_firmware/firmware_v2.rbf");
                 break;
                 case 0x0250:
-                updateFirmware("/firmware/firmware_v2_5.bin");
+                updateFirmware("/ed64_firmware/firmware_v2_5.rbf");
                 break;
                 case 0x0300:
-                updateFirmware("/firmware/firmware_v3.bin");
+                updateFirmware("/ed64_firmware/firmware_v3.rbf");
                 break;
                 default:
                 break;
@@ -1893,11 +1892,11 @@ uint32_t translate_color(char *hexstring)
 //init fat filesystem after everdrive init and before sdcard access
 void initFilesystem(void)
 {
-    evd_ulockRegs();
-    sleep(10);
+    // evd_ulockRegs();
+    // sleep(10);
 
     assertf(debug_init_sdfs("sd:/", -1), "Couldn't initialize SD card");
-    fat_initialized = 1;
+
 }
 
 //prints the sdcard-filesystem content
@@ -4550,7 +4549,7 @@ int main(void)
     if (dfs_init(DFS_DEFAULT_LOCATION) == DFS_ESUCCESS)
     {
         // everdrive initial function
-        configure();
+        ed64_configure();
 
         //fast boot for backup-save data
         int sj = evd_readReg(REG_CFG); // not sure if this is needed!

@@ -10,8 +10,8 @@ Jay Oster
 Krikzz
 Richard Weick
 ChillyWilly
-Libdragon / N64Brew contributors
 Conle
 AriaHiro64
 moparisthebest
 Skawo
+Libdragon / N64Brew contributors
