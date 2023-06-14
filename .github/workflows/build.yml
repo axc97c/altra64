@@ -15,8 +15,8 @@ jobs:
       fail-fast: false
       matrix:
         include: [
-          { flashcart: ed64 },
-          { flashcart: ed64p }
+          { flashcart: ed64, filename: OS64.v64 },
+          { flashcart: ed64p, filename: OS64P.v64 }
         ]
 
     steps:

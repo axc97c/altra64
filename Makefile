@@ -49,7 +49,7 @@ TOOLSDIR = ./tools
 
 LINK_FLAGS = -O3 -L$(N64_ROOTDIR)/lib -L$(N64_LIBDIR) -ldragon -lmad -lmikmod -lyaml -lc -lm -ldragonsys $(LIBS) -Tn64.ld
 
-CFLAGS = -std=gnu99 -march=vr4300 -mtune=vr4300 -O3 -I$(INCDIR) -I$(N64_ROOTDIR)/include -I$(N64_INCLUDEDIR) -lpthread -lrt -D_REENTRANT -DUSE_TRUETYPE $(SET_DEBUG)
+CFLAGS = -std=gnu99 -march=vr4300 -mtune=vr4300 -O3 -I$(INCDIR) -I$(N64_ROOTDIR)/include -I$(N64_INCLUDEDIR) -lpthread -lrt -D_REENTRANT -DUSE_TRUETYPE $(SET_CART) $(SET_DEBUG)
 ASFLAGS = -mtune=vr4300 -march=vr4300
 
 
@@ -81,14 +81,18 @@ all: $(PROG_NAME).$(ROM_EXT)
 ed64: $(PROG_NAME).$(ROM_EXT)
 
 ed64p: $(PROG_NAME).$(ROM_EXT)
-	-DED64PLUS
+
+ed64p: SET_CART=-DED64PLUS
+	# PROG_NAME := OS64P
 
 # sc64: $(PROG_NAME).$(ROM_EXT)
 # 	@mkdir -p $(BINDIR)/sc64/
 # 	-DSC64
 
 debug: $(PROG_NAME).$(ROM_EXT)
-	SET_DEBUG=-DDEBUG
+
+
+debug: SET_DEBUG=-DDEBUG
 
 clean:
 	rm -f $(BINDIR)/*.$(ROM_EXT) $(BINDIR)/*.elf $(OBJDIR)/*.o $(BINDIR)/*.bin $(BINDIR)/*.dfs
