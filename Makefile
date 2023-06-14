@@ -4,7 +4,7 @@
 #
 
 PROG_NAME ?= OS64
-N64_ROM_TITLE = "EverDrive OS" #"Altra64 Menu"
+N64_ROM_TITLE = "Altra64 Menu"
 ROM_EXT = "v64"
 
 # include $(N64_INST)/include/n64.mk
