@@ -1896,16 +1896,8 @@ void initFilesystem(void)
     evd_ulockRegs();
     sleep(10);
 
-    fs = malloc(sizeof (FATFS));           /* Get work area for the volume */
-    FRESULT result = f_mount(fs,"",1);
-    if(result != FR_OK)
-    {
-        //printText("mount error", 11, -1, disp);
-    }
-    else
-    {
-        fat_initialized = 1;
-    }
+    assertf(debug_init_sdfs("sd:/", -1), "Couldn't initialize SD card");
+    fat_initialized = 1;
 }
 
 //prints the sdcard-filesystem content
@@ -1976,7 +1968,6 @@ void readSDcard(surface_t *disp, char *directory)
     DIR dir;
     UINT i;
     static FILINFO fno;
-
 
     res = f_opendir(&dir, directory);                       /* Open the directory */
     if (res == FR_OK) {
@@ -2339,10 +2330,10 @@ void bootRom(surface_t *disp, int silent)
         //blank screen to avoid glitches
 
         graphics_fill_screen(disp, 0x000000FF);
-        display_show(disp);
+        //display_show(disp);
 
-        f_mount(0, "", 0);                     /* Unmount the default drive */
-        free(fs);                              /* Here the work area can be discarded */
+        debug_close_sdfs();
+
         simulate_boot(boot_cic, bios_cic, cheat_lists); // boot_cic
     }
 }
@@ -4793,9 +4784,7 @@ int main(void)
     }
     else
     {
-        printf("Filesystem failed to start!\n");
-        f_mount(0, "", 0);                     /* Unmount the default drive */
-        free(fs);                              /* Here the work area can be discarded */
+        printf("DFS Filesystem failed to start!\n");
         for ( ;; ) {
             ; //never leave!
         }
