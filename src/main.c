@@ -252,7 +252,7 @@ char *buf_ptr;
 int list_pos_backup[3];
 char list_pwd_backup[256];
 
-char dirz[512] = "rom://";
+char dirz[512] = "rom:/";
 
 int count = 0;
 int page = 0;
@@ -841,15 +841,10 @@ static int configHandler(void *user, const char *section, const char *name, cons
 }
 
 void updateFirmware(char *filename)
-{ //check that firmware exists on the disk? mainly because it has to be ripped from the official image and may not have been.
-    FRESULT fr;
-    FILINFO fno;
+{
 
-    fr = f_stat(filename, &fno); //TODO: given this is on the ROM (not SD) does it even work??????
-
-    if (fr == FR_OK)
-    {
-        int fpf = dfs_open(filename);
+    int fpf = dfs_open(filename);
+    if (fpf == DFS_ESUCCESS) {
         firmware = malloc(dfs_size(fpf));
         dfs_read(firmware, 1, dfs_size(fpf), fpf);
         dfs_close(fpf);
@@ -889,13 +884,13 @@ void ed64_configure()
             switch(firm) //need to take into account different default firmware versions for each ED64 version
             {
                 case 0x0214:
-                updateFirmware("/ed64_firmware/firmware_v2.rbf");
+                updateFirmware("rom:/ed64_firmware/firmware_v2.rbf");
                 break;
                 case 0x0250:
-                updateFirmware("/ed64_firmware/firmware_v2_5.rbf");
+                updateFirmware("rom:/ed64_firmware/firmware_v2_5.rbf");
                 break;
                 case 0x0300:
-                updateFirmware("/ed64_firmware/firmware_v3.rbf");
+                updateFirmware("rom:/ed64_firmware/firmware_v3.rbf");
                 break;
                 default:
                 break;
@@ -2342,16 +2337,16 @@ void playSound(int snd)
     //no thread support in libdragon yet, sounds pause the menu for a time :/
 
     if (snd == 1)
-        sndPlaySFX("rom://sounds/ed64_mono.wav");
+        sndPlaySFX("rom:/sounds/ed64_mono.wav");
 
     if (snd == 2)
-        sndPlaySFX("rom://sounds/bamboo.wav");
+        sndPlaySFX("rom:/sounds/bamboo.wav");
 
     if (snd == 3)
-        sndPlaySFX("rom://sounds/warning.wav");
+        sndPlaySFX("rom:/sounds/warning.wav");
 
     if (snd == 4)
-        sndPlaySFX("rom://sounds/done.wav");
+        sndPlaySFX("rom:/sounds/done.wav");
 
 }
 
@@ -4632,7 +4627,7 @@ int main(void)
 
         if (!fast_boot)
         {
-            splashscreen = read_sprite("rom://sprites/splash.sprite");
+            splashscreen = read_sprite("rom:/sprites/splash.sprite");
             graphics_draw_sprite(disp, 0, 0, splashscreen); //start-picture
             display_show(disp);
 
@@ -4664,12 +4659,12 @@ int main(void)
         }
         else
         {
-             background = read_sprite("rom://sprites/background.sprite");
+             background = read_sprite("rom:/sprites/background.sprite");
         }
 
         //todo: if bgm is enabled, we should start it...
         if (sound_on && bgm_on) {
-            sndPlayBGM("rom://sounds/bgm21.it");
+            sndPlayBGM("rom:/sounds/bgm21.it");
         }
 
         // !!!!!!! FIXME !!!!!!!
