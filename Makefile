@@ -49,7 +49,7 @@ TOOLSDIR = ./tools
 
 LINK_FLAGS = -O3 -L$(N64_ROOTDIR)/lib -L$(N64_LIBDIR) -ldragon -lmad -lmikmod -lyaml -lc -lm -ldragonsys $(LIBS) -Tn64.ld
 
-CFLAGS = -std=gnu99 -march=vr4300 -mtune=vr4300 -O3 -I$(INCDIR) -I$(N64_ROOTDIR)/include -I$(N64_INCLUDEDIR) -lpthread -lrt -D_REENTRANT -DUSE_TRUETYPE $(SET_CART) $(SET_DEBUG)
+CFLAGS = -std=gnu99 -march=vr4300 -mtune=vr4300 -O3 -I$(INCDIR) -I$(N64_ROOTDIR)/include -I$(N64_INCLUDEDIR) $(SET_CART_TYPE) $(SET_DEBUG)
 ASFLAGS = -mtune=vr4300 -march=vr4300
 
 
@@ -83,7 +83,7 @@ ed64: $(PROG_NAME).$(ROM_EXT)
 
 ed64p: $(PROG_NAME).$(ROM_EXT)
 
-ed64p: SET_CART=-DED64PLUS
+ed64p: SET_CART_TYPE=-DED64PLUS
 	# PROG_NAME := OS64P
 
 # sc64: $(PROG_NAME).$(ROM_EXT)

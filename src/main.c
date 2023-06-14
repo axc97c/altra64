@@ -56,27 +56,6 @@
 #define ED64_FIRMWARE_PATH "ED64"
 #endif
 
-#ifdef USE_TRUETYPE
-#define STB_TRUETYPE_IMPLEMENTATION
-#include "stb_truetype.h"
-
-
-struct glyph
-{
-    int xoff;
-    int yoff;
-    int adv;
-    int lsb;
-    float scale;
-    unsigned int color;
-    unsigned char *alpha;
-    sprite_t sprite;
-};
-typedef struct glyph glyph_t;
-
-glyph_t sans[96];
-glyph_t serif[96];
-#endif
 
 #define MAX_LIST 20
 
