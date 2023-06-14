@@ -77,6 +77,7 @@ $(PROG_NAME).dfs:
 	$(N64_MKDFS) $(BINDIR)/$(PROG_NAME).dfs $(RESDIR)/filesystem/
 
 all: $(PROG_NAME).$(ROM_EXT)
+.PHONY: all
 
 ed64: $(PROG_NAME).$(ROM_EXT)
 
@@ -96,3 +97,6 @@ debug: SET_DEBUG=-DDEBUG
 
 clean:
 	rm -f $(BINDIR)/*.$(ROM_EXT) $(BINDIR)/*.elf $(OBJDIR)/*.o $(BINDIR)/*.bin $(BINDIR)/*.dfs
+.PHONY: clean
+
+-include $(wildcard $(OBJDIR)/*.d)
