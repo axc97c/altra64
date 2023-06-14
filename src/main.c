@@ -1887,8 +1887,8 @@ uint32_t translate_color(uint8_t *hexstring)
 //init fat filesystem after everdrive init and before sdcard access
 void initFilesystem(void)
 {
-    // evd_ulockRegs();
-    // sleep(10);
+    evd_ulockRegs();
+    sleep(10);
 
     assertf(debug_init_sdfs("sd:/", -1), "Couldn't initialize SD card");
 
@@ -3663,7 +3663,7 @@ void handleInput(display_context_t disp, sprite_t *contr)
 
             display_show(disp);
 
-            printText("Mempak-Subsystem:", 9, 9, disp);
+            printText("CPak-Subsystem:", 9, 9, disp);
             printText(" ", 9, -1, disp);
             printText(" ", 9, -1, disp);
             printText("  Z: View content", 9, -1, disp);

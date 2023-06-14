@@ -313,7 +313,7 @@ void view_mpk(display_context_t disp)
 {
     int err;
 
-    printText("Mempak content:", 11, 5, disp);
+    printText("CPak content:", 11, 5, disp);
     struct controller_data output;
     get_accessories_present( &output);
 
@@ -323,7 +323,7 @@ void view_mpk(display_context_t disp)
     case ACCESSORY_NONE:
 
         printText(" ", 11, -1, disp);
-        printText("no Mempak", 11, -1, disp);
+        printText("no CPak", 11, -1, disp);
         break;
 
     case ACCESSORY_MEMPAK:
@@ -379,7 +379,7 @@ void view_mpk(display_context_t disp)
     }
 }
 
-//old function to dump a mempak to a file
+//old function to dump a ControllerPak to a file
 void mpk_to_file(display_context_t disp, char *mpk_filename, int quick)
 {
     u8 buff[64];

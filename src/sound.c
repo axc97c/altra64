@@ -48,7 +48,6 @@ void sndInit(void)
     MikMod_RegisterAllDrivers();
     MikMod_RegisterAllLoaders();
 
-    // !!!!!!! FIXME !!!!!!!
     // /* initialize the library */
     unsigned short md_mode = 0; // might be global, but we should still define it.
     md_mode |= DMODE_16BITS;
@@ -57,7 +56,6 @@ void sndInit(void)
     md_mode |= DMODE_INTERP;
 
     unsigned short md_mixfreq = audio_get_frequency(); // might be global, but we should still define it.
-    // !!!!!!! FINISH FIXME !!!!!!!
 
     MikMod_Init("");
 

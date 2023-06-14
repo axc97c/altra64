@@ -11,18 +11,18 @@ void menu_controls(display_context_t disp)
 {
     printText("          - Controls -", 4, 4, disp);
     printText(" ", 4, -1, disp);
-    printText("      L: show mempak menu", 4, -1, disp);
+    printText("      L: show CPak menu", 4, -1, disp);
     printText(" ", 4, -1, disp);
     printText("      Z: about screen", 4, -1, disp);
     printText(" ", 4, -1, disp);
     printText("      A: start rom/directory", 4, -1, disp);
-    printText("         mempak", 4, -1, disp);
+    printText("         CPak", 4, -1, disp);
     printText(" ", 4, -1, disp);
     printText("      B: back/cancel", 4, -1, disp);
     printText(" ", 4, -1, disp);
     printText("  START: start last rom", 4, -1, disp);
     printText(" ", 4, -1, disp);
-    printText(" C-left: rom info/mempak", 4, -1, disp);
+    printText(" C-left: rom info/CPak", 4, -1, disp);
     printText("         content view", 4, -1, disp);
     printText(" ", 4, -1, disp);
     printText("C-right: rom config creen", 4, -1, disp);
