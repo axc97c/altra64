@@ -60,7 +60,6 @@
 #define STB_TRUETYPE_IMPLEMENTATION
 #include "stb_truetype.h"
 
-#define MAX_LIST 20
 
 struct glyph
 {
@@ -78,6 +77,8 @@ typedef struct glyph glyph_t;
 glyph_t sans[96];
 glyph_t serif[96];
 #endif
+
+#define MAX_LIST 20
 
 typedef struct
 {
@@ -131,7 +132,7 @@ extern void *__safe_buffer[];
 int firm_found = 0;
 char rom_config[10];
 
-display_context_t lockVideo(int wait);
+surface_t lockVideo(int wait);
 
 int select_mode = 0;
 int toplist_reload = 1;
@@ -286,7 +287,7 @@ sprite_t *read_sprite(const char *const spritename)
     }
 }
 
-void drawSelection(display_context_t disp, int p)
+void drawSelection(surface_t *disp, int p)
 {
     int s_x = 23 + (text_offset * 8);
 
@@ -316,7 +317,7 @@ void drawSelection(display_context_t disp, int p)
     }
 }
 
-void drawConfigSelection(display_context_t disp, int l)
+void drawConfigSelection(surface_t *disp, int l)
 {
     int s_x = 62 + (text_offset * 8);
 
@@ -324,7 +325,7 @@ void drawConfigSelection(display_context_t disp, int l)
     graphics_draw_box_trans(disp, s_x, (((l + 3) * 8) + 24), 193, 8, 0x00000080); //(p+3) diff
 }
 
-void drawToplistSelection(display_context_t disp, int l)
+void drawToplistSelection(surface_t *disp, int l)
 {
     int s_x = 30 + (text_offset * 8);
 
@@ -437,7 +438,7 @@ void new_scroll_pos(int *cursor, int *page, int max, int count)
     /* Nothing here, should be good! */
 }
 
-void display_dir(direntry_t *list, int cursor, int page, int max, int count, display_context_t disp)
+void display_dir(direntry_t *list, int cursor, int page, int max, int count, surface_t *disp)
 {
     //system color
     uint32_t forecolor = 0;
@@ -641,12 +642,12 @@ void display_dir(direntry_t *list, int cursor, int page, int max, int count, dis
 }
 
 //background sprite
-void drawBg(display_context_t disp)
+void drawBg(surface_t *disp)
 {
     graphics_draw_sprite(disp, 0, 0, background);
 }
 
-void drawBox(short x, short y, short width, short height, display_context_t disp)
+void drawBox(short x, short y, short width, short height, surface_t *disp)
 {
     x = x + (text_offset * 8);
 
@@ -668,7 +669,7 @@ void drawBox(short x, short y, short width, short height, display_context_t disp
     graphics_draw_box_trans(disp, x + 1, y + 1, width - 1, height - 1, box_color);  //red light transparent
 }
 
-void drawBoxNumber(display_context_t disp, int box)
+void drawBoxNumber(surface_t *disp, int box)
 {
     int old_color = box_color;
     //backup color
@@ -921,13 +922,13 @@ void configure()
 }
 
 //rewrites the background and the box to clear the screen
-void clearScreen(display_context_t disp)
+void clearScreen(surface_t *disp)
 {
     drawBg(disp);           //background
     drawBoxNumber(disp, 1); //filebrowser box
 }
 
-void romInfoScreen(display_context_t disp, u8 *buff, int silent)
+void romInfoScreen(surface_t *disp, u8 *buff, int silent)
 {
     TCHAR filename[64];
     sprintf(filename, "%s", buff);
@@ -1100,7 +1101,7 @@ sprite_t *loadPng(u8 *png_filename)
 
 }
 
-void loadgbrom(display_context_t disp, TCHAR *rom_path)
+void loadgbrom(surface_t *disp, TCHAR *rom_path)
 {
     drawShortInfoBox(disp, " loading please wait", 0);
     FRESULT result;
@@ -1152,7 +1153,7 @@ void loadgbrom(display_context_t disp, TCHAR *rom_path)
     }
 }
 
-void loadggrom(display_context_t disp, TCHAR *rom_path) //TODO: this could be merged with MSX
+void loadggrom(surface_t *disp, TCHAR *rom_path) //TODO: this could be merged with MSX
 {
 
     FRESULT romresult;
@@ -1222,7 +1223,7 @@ void loadggrom(display_context_t disp, TCHAR *rom_path) //TODO: this could be me
         }
     }
 }
-void loadmsx2rom(display_context_t disp, TCHAR *rom_path)
+void loadmsx2rom(surface_t *disp, TCHAR *rom_path)
 {
 
     FRESULT romresult;
@@ -1293,7 +1294,7 @@ void loadmsx2rom(display_context_t disp, TCHAR *rom_path)
     }
 }
 
-void loadnesrom(display_context_t disp, TCHAR *rom_path)
+void loadnesrom(surface_t *disp, TCHAR *rom_path)
 {
     FRESULT result;
     FIL emufile;
@@ -1345,7 +1346,7 @@ void loadnesrom(display_context_t disp, TCHAR *rom_path)
 }
 
 //load a z64/v64/n64 rom to the sdram
-void loadrom(display_context_t disp, u8 *buff, int fast)
+void loadrom(surface_t *disp, u8 *buff, int fast)
 {
     clearScreen(disp);
     display_show(disp);
@@ -1527,7 +1528,7 @@ void loadrom(display_context_t disp, u8 *buff, int fast)
     }
 }
 
-int backupSaveData(display_context_t disp)
+int backupSaveData(surface_t *disp)
 {
     //backup cart-save on sd after reboot
     TCHAR config_file_path[32];
@@ -1635,7 +1636,7 @@ int backupSaveData(display_context_t disp)
 
 //before boot_simulation
 //write a cart-save from a file to the fpga/cart
-int saveTypeFromSd(display_context_t disp, char *rom_name, int stype)
+int saveTypeFromSd(surface_t *disp, char *rom_name, int stype)
 {
     TRACE(disp, rom_filename);
     const char* save_type_extension = saveTypeToExtension(stype, ext_type);
@@ -1737,7 +1738,7 @@ int saveTypeFromSd(display_context_t disp, char *rom_name, int stype)
     return 1;
 }
 
-int saveTypeToSd(display_context_t disp, char *rom_name, int stype)
+int saveTypeToSd(surface_t *disp, char *rom_name, int stype)
 {
     //after reset create new savefile
     const char* save_type_extension = saveTypeToExtension(stype, ext_type);
@@ -1908,7 +1909,7 @@ void initFilesystem(void)
 }
 
 //prints the sdcard-filesystem content
-void readSDcard(display_context_t disp, char *directory)
+void readSDcard(surface_t *disp, char *directory)
 { //TODO: readd coloured list? use a hash table...
     // FatRecord *frec;
     // u8 cresp = 0;
@@ -2249,7 +2250,7 @@ int readCheatFile(TCHAR *filename, u32 *cheat_lists[2])
     }
 }
 
-void bootRom(display_context_t disp, int silent)
+void bootRom(surface_t *disp, int silent)
 {
     if (boot_cic != 0)
     {
@@ -2365,7 +2366,7 @@ void playSound(int snd)
 }
 
 //draws the next char at the text input screen
-void drawInputAdd(display_context_t disp, char *msg)
+void drawInputAdd(surface_t *disp, char *msg)
 {
     graphics_draw_box_trans(disp, 23, 5, 272, 18, 0x00000090);
     position++;
@@ -2374,7 +2375,7 @@ void drawInputAdd(display_context_t disp, char *msg)
 }
 
 //del the last char at the text input screen
-void drawInputDel(display_context_t disp)
+void drawInputDel(surface_t *disp)
 {
     graphics_draw_box_trans(disp, 23, 5, 272, 18, 0x00000090);
     if (position)
@@ -2386,12 +2387,12 @@ void drawInputDel(display_context_t disp)
     }
 }
 
-void drawTextInput(display_context_t disp, char *msg)
+void drawTextInput(surface_t *disp, char *msg)
 {
     graphics_draw_text(disp, 40, 15, msg);
 }
 
-void drawConfirmBox(display_context_t disp)
+void drawConfirmBox(surface_t *disp)
 {    while (!(disp = display_lock()))
                 ;
     new_scroll_pos(&cursor, &page, MAX_LIST, count);
@@ -2416,7 +2417,7 @@ void drawConfirmBox(display_context_t disp)
     sleep(300);
 }
 
-void drawShortInfoBox(display_context_t disp, char *text, u8 mode)
+void drawShortInfoBox(surface_t *disp, char *text, u8 mode)
 {    while (!(disp = display_lock()))
                 ;
     new_scroll_pos(&cursor, &page, MAX_LIST, count);
@@ -2447,7 +2448,7 @@ void drawShortInfoBox(display_context_t disp, char *text, u8 mode)
     sleep(300);
 }
 
-void readRomConfig(display_context_t disp, char *short_filename, char *full_filename)
+void readRomConfig(surface_t *disp, char *short_filename, char *full_filename)
 {
     TCHAR cfg_filename[256];
     sprintf(rom_filename, "%s", short_filename);
@@ -2644,7 +2645,7 @@ void alterRomConfig(int type, int mode)
     }
 }
 
-void drawToplistBox(display_context_t disp, int line)
+void drawToplistBox(surface_t *disp, int line)
 {
     list_pos_backup[0] = cursor;
     list_pos_backup[1] = page;
@@ -2828,7 +2829,7 @@ void drawToplistBox(display_context_t disp, int line)
     }
 }
 
-void drawRomConfigBox(display_context_t disp, int line)
+void drawRomConfigBox(surface_t *disp, int line)
 {
     u8 min = 1;
     u8 max = 7;
@@ -2997,7 +2998,7 @@ void drawRomConfigBox(display_context_t disp, int line)
 }
 
 //draws the charset for the textinputscreen
-void drawSet1(display_context_t disp)
+void drawSet1(surface_t *disp)
 {
     set = 1;
     uint32_t forecolor;
@@ -3016,7 +3017,7 @@ void drawSet1(display_context_t disp)
     graphics_draw_text(disp, 209, 100, "G"); //A
 }
 
-void drawSet2(display_context_t disp)
+void drawSet2(surface_t *disp)
 {
     set = 2;
     uint32_t forecolor;
@@ -3035,7 +3036,7 @@ void drawSet2(display_context_t disp)
     graphics_draw_text(disp, 209, 100, "N");
 }
 
-void drawSet3(display_context_t disp)
+void drawSet3(surface_t *disp)
 {
     set = 3;
     uint32_t forecolor;
@@ -3054,19 +3055,19 @@ void drawSet3(display_context_t disp)
     graphics_draw_text(disp, 209, 100, "U");
 }
 
-display_context_t lockVideo(int wait)
+surface_t lockVideo(int wait)
 {
-    display_context_t dc;
+    surface_t *dc;
 
     if (wait)
         while (!(dc = display_lock()))
             ;
     else
         dc = display_lock();
-    return dc;
+    return *dc;
 }
 
-void drawSet4(display_context_t disp)
+void drawSet4(surface_t *disp)
 {
     set = 4;
     uint32_t forecolor;
@@ -3086,7 +3087,7 @@ void drawSet4(display_context_t disp)
 }
 
 
-void showDeletePrompt(display_context_t disp)
+void showDeletePrompt(surface_t *disp)
 {
     while (!(disp = display_lock()))
                 ;
@@ -3104,7 +3105,7 @@ void showDeletePrompt(display_context_t disp)
     menu_delete(disp, isdir);
 }
 
-void showAboutScreen(display_context_t disp)
+void showAboutScreen(surface_t *disp)
 {
     while (!(disp = display_lock()))
                 ;
@@ -3119,7 +3120,7 @@ void showAboutScreen(display_context_t disp)
 
     menu_about(disp);
 }
-void showControlScreen(display_context_t disp)
+void showControlScreen(surface_t *disp)
 {
     while (!(disp = display_lock()))
                 ;
@@ -3134,7 +3135,7 @@ void showControlScreen(display_context_t disp)
 
     menu_controls(disp);
 }
-void loadFile(display_context_t disp)
+void loadFile(surface_t *disp)
 {
     char name_file[256];
 
@@ -3287,7 +3288,7 @@ void loadFile(display_context_t disp)
     }
 }
 
-void handleInput(display_context_t disp, sprite_t *contr)
+void handleInput(surface_t *disp, sprite_t *contr)
 {
     //request controller
     controller_scan();
@@ -4628,7 +4629,7 @@ int main(void)
         display_init(res, DEPTH_32_BPP, 3, GAMMA_NONE, ANTIALIAS_RESAMPLE);
 
         //bg buffer
-        static display_context_t disp;
+        static surface_t *disp;
 
         //Grab a render buffer
         while (!(disp = display_lock()))
@@ -4651,6 +4652,9 @@ int main(void)
                     sleep(10);
                 }
             }
+            else {
+                sleep(2000);
+            }
         }
 
         char background_path[64];
@@ -4667,20 +4671,23 @@ int main(void)
         }
         else
         {
-            background = read_sprite("rom://sprites/background.sprite");
+             background = read_sprite("rom://sprites/background.sprite");
         }
 
         //todo: if bgm is enabled, we should start it...
         if (sound_on && bgm_on) {
             sndPlayBGM("rom://sounds/bgm21.it");
         }
-        border_color_1 = translate_color(border_color_1_s);
-        border_color_2 = translate_color(border_color_2_s);
-        box_color = translate_color(box_color_s);
-        selection_color = translate_color(selection_color_s);
-        selection_font_color = translate_color(selection_font_color_s);
-        list_font_color = translate_color(list_font_color_s);
-        list_dir_font_color = translate_color(list_dir_font_color_s);
+
+        // !!!!!!! FIXME !!!!!!!
+        // border_color_1 = translate_color(border_color_1_s);
+        // border_color_2 = translate_color(border_color_2_s);
+        // box_color = translate_color(box_color_s);
+        // selection_color = translate_color(selection_color_s);
+        // selection_font_color = translate_color(selection_font_color_s);
+        // list_font_color = translate_color(list_font_color_s);
+        // list_dir_font_color = translate_color(list_dir_font_color_s);
+        // !!!!!!! FINISH FIXME !!!!!!!
 
         while (!(disp = display_lock()))
             ;
@@ -4688,9 +4695,11 @@ int main(void)
         drawBg(disp);           //new
         drawBoxNumber(disp, 1); //new
 
-        //uint32_t *buffer = (uint32_t *)__get_buffer(disp); //fg disp = 2
+        // !!!!!!! FIXME !!!!!!!
+        // //uint32_t *buffer = (uint32_t *)__get_buffer(disp); //fg disp = 2
 
-        display_show(disp); //new
+        //display_show(disp); //new
+        // !!!!!!! FINISH FIXME !!!!!!!
 
         backupSaveData(disp);
 
@@ -4743,7 +4752,9 @@ int main(void)
                     ;
                 }
 
-                graphics_draw_sprite(disp, 0, 0, contr);
+                // !!!!!!! FIXME !!!!!!!
+                // graphics_draw_sprite(disp, 0, 0, contr); //broken
+                // !!!!!!! FINISH FIXME !!!!!!!
                 /* Set the text output color */
                 graphics_set_color(0x0, 0xFFFFFFFF);
 

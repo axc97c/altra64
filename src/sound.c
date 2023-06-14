@@ -2,7 +2,8 @@
 // Copyright (c) 2017 The Altra64 project contributors
 // See LICENSE file in the project root for full license information.
 //
-#define SOUND_ENABLED
+
+//#define SOUND_ENABLED
 #if !defined(SOUND_ENABLED)
 
 void sndInit(void)
@@ -49,13 +50,13 @@ void sndInit(void)
 
     // !!!!!!! FIXME !!!!!!!
     // /* initialize the library */
-    // md_mode = 0;
-    // md_mode |= DMODE_16BITS;
-    // md_mode |= DMODE_SOFT_MUSIC;
-    // md_mode |= DMODE_SOFT_SNDFX;
-    // md_mode |= DMODE_INTERP;
+    md_mode = 0;
+    md_mode |= DMODE_16BITS;
+    md_mode |= DMODE_SOFT_MUSIC;
+    md_mode |= DMODE_SOFT_SNDFX;
+    md_mode |= DMODE_INTERP;
 
-    // md_mixfreq = audio_get_frequency();
+    md_mixfreq = audio_get_frequency();
     // !!!!!!! FINISH FIXME !!!!!!!
 
     MikMod_Init("");
