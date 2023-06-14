@@ -16,7 +16,7 @@ void dbg_printf(display_context_t disp, const char *fmt, ...)
     vfprintf(stderr, fmt, args);
     va_end(args);
 
-    u8 tmp[256] = {0};
+    char tmp[256] = {0};
     sprintf(tmp, "%s", buf);
     printText(tmp, 3, -1, disp);
     display_show(disp);
