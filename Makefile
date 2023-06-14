@@ -47,7 +47,9 @@ OBJDIR = ./obj
 BINDIR = ./bin
 TOOLSDIR = ./tools
 
-LINK_FLAGS = -O3 -L$(N64_ROOTDIR)/lib -L$(N64_LIBDIR) -ldragon -lmad -lmikmod -lyaml -lc -lm -ldragonsys $(LIBS) -Tn64.ld
+EXTRA_LIBS = -lmad -lmikmod -lyaml
+
+LDFLAGS = -O3 -L$(N64_ROOTDIR)/lib -L$(N64_LIBDIR) -ldragon $(EXTRA_LIBS) -lc -lm -ldragonsys -Tn64.ld --gc-sections
 
 CFLAGS = -std=gnu99 -march=vr4300 -mtune=vr4300 -O3 -I$(INCDIR) -I$(N64_ROOTDIR)/include -I$(N64_INCLUDEDIR) $(SET_CART_TYPE) $(SET_DEBUG)
 ASFLAGS = -mtune=vr4300 -march=vr4300
@@ -64,7 +66,7 @@ $(PROG_NAME).$(ROM_EXT): $ $(PROG_NAME).elf $(PROG_NAME).dfs
 
 $(PROG_NAME).elf : $(OBJECTS)
 	@mkdir -p $(BINDIR)
-	$(N64_LD) -o $(BINDIR)/$(PROG_NAME).elf $(OBJECTS) $(LINK_FLAGS)
+	$(N64_LD) -o $(BINDIR)/$(PROG_NAME).elf $(OBJECTS) $(LDFLAGS)
 
 $(OBJECTS): $(OBJDIR)/%.o : $(SRCDIR)/%.c
 	@mkdir -p $(OBJDIR)
@@ -84,7 +86,7 @@ ed64: $(PROG_NAME).$(ROM_EXT)
 ed64p: $(PROG_NAME).$(ROM_EXT)
 
 ed64p: SET_CART_TYPE=-DED64PLUS
-	# PROG_NAME := OS64P
+#	PROG_NAME = OS64P
 
 # sc64: $(PROG_NAME).$(ROM_EXT)
 # 	@mkdir -p $(BINDIR)/sc64/
