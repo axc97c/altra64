@@ -79,8 +79,8 @@ typedef struct
     char *list_font_color;
     char *list_dir_font_color;
     char *selection_font_color;
-    char *mempak_path;
-    char *save_path;
+    char *cpak_save_path;
+    char *rom_save_path;
     int sound_on;
     int bgm_on;
     int page_display;
@@ -94,7 +94,7 @@ typedef struct
     int hide_sysfolder;
     int sd_speed;
 
-} configuration;
+} configuration_t;
 
 volatile u32 *romaddr_ptr = (u32 *)ROM_ADDR;
 unsigned int gBootCic = CIC_6102;
@@ -208,7 +208,7 @@ char *selection_font_color_s;
 char *list_font_color_s;
 char *list_dir_font_color_s;
 
-char *save_path;
+char *rom_save_path;
 
 u8 sound_on = 0;
 u8 bgm_on = 0;
@@ -715,99 +715,99 @@ void drawBoxNumber(display_context_t disp, int box)
 //is setting the config file vars into the pconfig-structure
 static int configHandler(void *user, const char *section, const char *name, const char *value)
 {
-    configuration *pconfig = (configuration *)user;
+    configuration_t *pconfig = (configuration_t *)user;
 
 #define MATCH(s, n) strcmp(section, s) == 0 && strcmp(name, n) == 0
 
-    if (MATCH("ed64", "border_color_1"))
+    if (MATCH("global", "border_color_1"))
     {
         pconfig->border_color_1 = strdup(value);
     }
-    else if (MATCH("ed64", "border_color_2"))
+    else if (MATCH("global", "border_color_2"))
     {
         pconfig->border_color_2 = strdup(value);
     }
-    else if (MATCH("ed64", "box_color"))
+    else if (MATCH("global", "box_color"))
     {
         pconfig->box_color = strdup(value);
     }
-    else if (MATCH("ed64", "selection_color"))
+    else if (MATCH("global", "selection_color"))
     {
         pconfig->selection_color = strdup(value);
     }
-    else if (MATCH("ed64", "list_font_color"))
+    else if (MATCH("global", "list_font_color"))
     {
         pconfig->list_font_color = strdup(value);
     }
-    else if (MATCH("ed64", "list_dir_font_color"))
+    else if (MATCH("global", "list_dir_font_color"))
     {
         pconfig->list_dir_font_color = strdup(value);
     }
-    else if (MATCH("ed64", "selection_font_color"))
+    else if (MATCH("global", "selection_font_color"))
     {
         pconfig->selection_font_color = strdup(value);
     }
-    else if (MATCH("ed64", "mempak_path"))
+    else if (MATCH("global", "cpak_save_path"))
     {
-        pconfig->mempak_path = strdup(value);
+        pconfig->cpak_save_path = strdup(value);
     }
-    else if (MATCH("ed64", "save_path"))
+    else if (MATCH("global", "rom_save_path"))
     {
-        pconfig->save_path = strdup(value);
+        pconfig->rom_save_path = strdup(value);
     }
-    else if (MATCH("ed64", "sound_on"))
+    else if (MATCH("global", "sound_on"))
     {
         pconfig->sound_on = atoi(value);
     }
-    else if (MATCH("ed64", "bgm_on"))
+    else if (MATCH("global", "bgm_on"))
     {
         pconfig->bgm_on = atoi(value);
     }
-    else if (MATCH("ed64", "page_display"))
+    else if (MATCH("global", "page_display"))
     {
         pconfig->page_display = atoi(value);
     }
-    else if (MATCH("ed64", "tv_mode"))
+    else if (MATCH("global", "tv_mode"))
     {
         pconfig->tv_mode = atoi(value);
     }
-    else if (MATCH("ed64", "quick_boot"))
+    else if (MATCH("global", "quick_boot"))
     {
         pconfig->quick_boot = atoi(value);
     }
-    else if (MATCH("ed64", "enable_colored_list"))
+    else if (MATCH("global", "enable_colored_list"))
     {
         pconfig->enable_colored_list = atoi(value);
     }
-    else if (MATCH("ed64", "ext_type"))
+    else if (MATCH("global", "ext_type"))
     {
         pconfig->ext_type = atoi(value);
     }
-    else if (MATCH("ed64", "cd_behaviour"))
+    else if (MATCH("global", "cd_behaviour"))
     {
         pconfig->cd_behaviour = atoi(value);
     }
-    else if (MATCH("ed64", "scroll_behaviour"))
+    else if (MATCH("global", "scroll_behaviour"))
     {
         pconfig->scroll_behaviour = atoi(value);
     }
-    else if (MATCH("ed64", "text_offset"))
+    else if (MATCH("global", "text_offset"))
     {
         pconfig->text_offset = atoi(value);
     }
-    else if (MATCH("ed64", "sd_speed"))
+    else if (MATCH("global", "sd_speed"))
     {
         pconfig->sd_speed = atoi(value);
     }
-    else if (MATCH("ed64", "hide_sysfolder"))
+    else if (MATCH("global", "hide_sysfolder"))
     {
         pconfig->hide_sysfolder = atoi(value);
     }
-    else if (MATCH("ed64", "background_image"))
+    else if (MATCH("global", "background_image"))
     {
         pconfig->background_image = strdup(value);
     }
-    else if (MATCH("user", "name"))
+    else if (MATCH("user", "name")) // TODO: change to flashcart specific.
     {
         pconfig->name = strdup(value);
     }
@@ -1620,7 +1620,7 @@ int saveTypeFromSd(display_context_t disp, char *rom_name, int stype)
     printText("Finding latest save slot...", 3, -1, disp);
     display_show(disp);
     while (true) {
-        sprintf(fname, "/%s/%s.%04x.%s", save_path, rom_name, save_count, save_type_extension);
+        sprintf(fname, "/%s/%s.%04x.%s", rom_save_path, rom_name, save_count, save_type_extension);
         result = f_stat (fname, &fnoba);
         if (result != FR_OK) {
             // we found our first missing save slot, break
@@ -1632,12 +1632,12 @@ int saveTypeFromSd(display_context_t disp, char *rom_name, int stype)
         // we've went 1 past the end, so back up
         sprintf(fname, "Found latest save slot: %04x", --save_count);
         printText(fname, 3, -1, disp);
-        sprintf(fname, "/%s/%s.%04x.%s", save_path, rom_name, save_count, save_type_extension);
+        sprintf(fname, "/%s/%s.%04x.%s", rom_save_path, rom_name, save_count, save_type_extension);
     } else {
         // not even a 0000 was found, so look at the original name before numbering was implemented
         printText("No save slot found!", 3, -1, disp);
         printText("Looking for non-numbered file...", 3, -1, disp);
-        sprintf(fname, "/%s/%s.%s", save_path, rom_name, save_type_extension);
+        sprintf(fname, "/%s/%s.%s", rom_save_path, rom_name, save_type_extension);
     }
     display_show(disp);
 
@@ -1722,7 +1722,7 @@ int saveTypeToSd(display_context_t disp, char *rom_name, int stype)
     printText("Finding unused save slot...", 3, -1, disp);
     display_show(disp);
     while (true) {
-        sprintf(fname, "/%s/%s.%04x.%s", save_path, rom_name, save_count, save_type_extension);
+        sprintf(fname, "/%s/%s.%04x.%s", rom_save_path, rom_name, save_count, save_type_extension);
         result = f_stat (fname, &fnoba);
         if (result != FR_OK) {
             // we found our first missing save slot, break
@@ -1733,7 +1733,7 @@ int saveTypeToSd(display_context_t disp, char *rom_name, int stype)
     sprintf(fname, "Found unused save slot: %04x", save_count);
     printText(fname, 3, -1, disp);
     display_show(disp);
-    sprintf(fname, "/%s/%s.%04x.%s", save_path, rom_name, save_count, save_type_extension);
+    sprintf(fname, "/%s/%s.%04x.%s", rom_save_path, rom_name, save_count, save_type_extension);
 
     int size = saveTypeToSize(stype); // int byte
     TRACEF(disp, "size for save=%i", size);
@@ -1807,7 +1807,7 @@ int readConfigFile(void)
 
         f_close(&file);
 
-        configuration config;
+        configuration_t config;
 
         if (ini_parse_str(config_rawdata, configHandler, &config) < 0)
         {
@@ -1823,8 +1823,8 @@ int readConfigFile(void)
             list_font_color_s = config.list_font_color;
             list_dir_font_color_s = config.list_dir_font_color;
 
-            mempak_path = config.mempak_path;
-            save_path = config.save_path;
+            cpak_save_path = config.cpak_save_path;
+            rom_save_path = config.rom_save_path;
             sound_on = config.sound_on;
             bgm_on = config.bgm_on;
             page_display = config.page_display;
@@ -2243,7 +2243,7 @@ void bootRom(display_context_t disp, int silent)
                   );
 
                 char *file_path;
-                sprintf(file_path, "/%s/%s", save_path, rom_filename);
+                sprintf(file_path, "/%s/%s", rom_save_path, rom_filename);
 
                 f_puts(file_path, &file);
 

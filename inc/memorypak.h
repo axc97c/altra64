@@ -3,11 +3,11 @@
 // See LICENSE file in the project root for full license information.
 //
 
-#ifndef _MEMORYPAK_H
-#define	_MEMORYPAK_H
+#ifndef _CONTROLLERPAK_H
+#define	_CONTROLLERPAK_H
 
 //TODO: not sure if this is correct!!!
-extern char *mempak_path;
+extern char *cpak_save_path;
 
 int file_to_mpk(display_context_t disp, u8 *filename);
 void mpk_to_file(display_context_t disp, char *mpk_filename, int quick);

@@ -25,7 +25,7 @@ enum MemoryPakFormat
 };
 
 static uint8_t mempak_data[128 * 256];
-char *mempak_path;
+char *cpak_save_path;
 
 char ___TranslateNotes(char *bNote, char *Text)
 {
@@ -387,9 +387,9 @@ void mpk_to_file(display_context_t disp, char *mpk_filename, int quick)
     u8 ok = 0;
 
     if (quick)
-        sprintf(buff, "%s%s", mempak_path, mpk_filename);
+        sprintf(buff, "%s%s", cpak_save_path, mpk_filename);
     else
-        sprintf(buff, "%s%s.MPK", mempak_path, mpk_filename);
+        sprintf(buff, "%s%s.MPK", cpak_save_path, mpk_filename);
 
     FRESULT fr;
     FILINFO fno;
@@ -403,7 +403,7 @@ void mpk_to_file(display_context_t disp, char *mpk_filename, int quick)
         else
             while (fr == FR_OK)
             {
-                sprintf(buff, "%s%s%i.MPK", mempak_path, mpk_filename, v);
+                sprintf(buff, "%s%s%i.MPK", cpak_save_path, mpk_filename, v);
 
                 fr = f_stat(buff, &fno);
                 if (fr == FR_OK)
