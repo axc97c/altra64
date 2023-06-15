@@ -1,7 +1,6 @@
 
 #include <libdragon.h>
 #include <stdio.h>
-#include "types.h"
 #include "menu.h"
 #include "version.h"
 #include "main.h"
@@ -25,9 +24,5 @@ void menu_about(display_context_t disp)
     printText("Krikzz", 9, -1, disp);
     printText("Richard Weick", 9, -1, disp);
     printText("ChillyWilly", 9, -1, disp);
-    printText("ShaunTaylor", 9, -1, disp);
-    printText("Conle        Z: Page 2", 9, -1, disp);
-    printText("AriaHiro64", 9, -1, disp);
-    printText("moparisthebest", 9, -1, disp);
-	printText("Skawo", 9, -1, disp);
+    printText("N64Brew", 9, -1, disp);
 } //TODO: make scrolling text, should include libraries used.
