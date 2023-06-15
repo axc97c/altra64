@@ -20,7 +20,7 @@ extern short int gCheats;               /* 0 = off, 1 = select, 2 = all */
 extern short int force_tv;
 extern short int boot_country;
 
-// static u8 __attribute__((aligned(16))) dmaBuf[128*1024];
+// static uint8_t __attribute__((aligned(16))) dmaBuf[128*1024];
 // static volatile struct _PI_regs_s * const _PI_regs = (struct _PI_regs_s *)0xa4600000;
 
 
@@ -407,7 +407,7 @@ void restoreTiming(void) {
 #define RAM_SIZE_1  *(vu32 *)0x80000318
 #define RAM_SIZE_2  *(vu32 *)0x800003F0
 
-void simulate_boot(u32 cic_chip, u8 gBootCic, u32 *cheat_lists[2]) {
+void simulate_boot(uint32_t cic_chip, uint8_t gBootCic, uint32_t *cheat_lists[2]) {
     // Clear screen
     IO_WRITE(VI_V_INT, 0x3FF);
     IO_WRITE(VI_H_LIMITS, 0);

@@ -46,6 +46,7 @@ jobs:
           push: never
           runCmd: |
             mv ./bin/OS64.v64 ./bin/OS64P.v64
+            mv ./bin/OS64.elf ./bin/OS64P.elf
 
       - name: Upload artifact
         uses: actions/upload-artifact@v3
@@ -54,3 +55,4 @@ jobs:
           path: |
             ./bin/*.v64
             ./bin/*.elf
+#            ./res/*.INI

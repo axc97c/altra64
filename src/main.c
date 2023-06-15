@@ -444,11 +444,11 @@ void display_dir(direntry_t *list, int cursor, int page, int max, int count, dis
             ci = (count - 1) / 20;
         else
             ci = count / 20;
-        sprintf(c_dirname, "%i/%i SD:/%s", pi + 1, ci + 1, pwd);
+        sprintf(c_dirname, "%i/%i SD:%s", pi + 1, ci + 1, pwd);
     }
     else
     {
-        sprintf(c_dirname, "SD:/%s", pwd);
+        sprintf(c_dirname, "SD:%s", pwd);
     }
     char sel_str[128];
 
@@ -1010,7 +1010,7 @@ void romInfoScreen(display_context_t disp, u8 *buff, int silent)
 
             sprite_t *n64cover;
 
-            sprintf(box_path, "/"ED64_FIRMWARE_PATH"/boxart/lowres/%c%c.png", headerdata[0x3C], headerdata[0x3D]);
+            sprintf(box_path, "/%s/boxart/lowres/%c%c.png", ED64_FIRMWARE_PATH, headerdata[0x3C], headerdata[0x3D]);
 
             FILINFO fnoba;
             result = f_stat (box_path, &fnoba);
@@ -1018,7 +1018,7 @@ void romInfoScreen(display_context_t disp, u8 *buff, int silent)
             if (result != FR_OK)
             {
                 //not found
-                sprintf(box_path, "/"ED64_FIRMWARE_PATH"/boxart/lowres/00.png");
+                sprintf(box_path, "/%s/boxart/lowres/00.png", ED64_FIRMWARE_PATH);
             }
 
             n64cover = loadPng(box_path);
@@ -1319,7 +1319,7 @@ void loadnesrom(display_context_t disp, TCHAR *rom_path)
 }
 
 //load a z64/v64/n64 rom to the sdram
-void loadrom(display_context_t disp, u8 *buff, int fast)
+void loadrom(display_context_t disp, char *buff, int fast)
 {
     clearScreen(disp);
     display_show(disp);
@@ -1505,7 +1505,7 @@ int backupSaveData(display_context_t disp)
 {
     //backup cart-save on sd after reboot
     TCHAR config_file_path[32];
-    sprintf(config_file_path, "/"ED64_FIRMWARE_PATH"/%s/LASTROM.CFG", save_path);
+    sprintf(config_file_path, "/%s/LASTROM.CFG", ED64_FIRMWARE_PATH);
 
     u8 save_format;
     u8 cfg_data[2]; //TODO: this should be a strut?
@@ -1620,7 +1620,7 @@ int saveTypeFromSd(display_context_t disp, char *rom_name, int stype)
     printText("Finding latest save slot...", 3, -1, disp);
     display_show(disp);
     while (true) {
-        sprintf(fname, "/"ED64_FIRMWARE_PATH"/%s/%s.%04x.%s", save_path, rom_name, save_count, save_type_extension);
+        sprintf(fname, "/%s/%s.%04x.%s", save_path, rom_name, save_count, save_type_extension);
         result = f_stat (fname, &fnoba);
         if (result != FR_OK) {
             // we found our first missing save slot, break
@@ -1632,12 +1632,12 @@ int saveTypeFromSd(display_context_t disp, char *rom_name, int stype)
         // we've went 1 past the end, so back up
         sprintf(fname, "Found latest save slot: %04x", --save_count);
         printText(fname, 3, -1, disp);
-        sprintf(fname, "/"ED64_FIRMWARE_PATH"/%s/%s.%04x.%s", save_path, rom_name, save_count, save_type_extension);
+        sprintf(fname, "/%s/%s.%04x.%s", save_path, rom_name, save_count, save_type_extension);
     } else {
         // not even a 0000 was found, so look at the original name before numbering was implemented
         printText("No save slot found!", 3, -1, disp);
         printText("Looking for non-numbered file...", 3, -1, disp);
-        sprintf(fname, "/"ED64_FIRMWARE_PATH"/%s/%s.%s", save_path, rom_name, save_type_extension);
+        sprintf(fname, "/%s/%s.%s", save_path, rom_name, save_type_extension);
     }
     display_show(disp);
 
@@ -1722,7 +1722,7 @@ int saveTypeToSd(display_context_t disp, char *rom_name, int stype)
     printText("Finding unused save slot...", 3, -1, disp);
     display_show(disp);
     while (true) {
-        sprintf(fname, "/"ED64_FIRMWARE_PATH"/%s/%s.%04x.%s", save_path, rom_name, save_count, save_type_extension);
+        sprintf(fname, "/%s/%s.%04x.%s", save_path, rom_name, save_count, save_type_extension);
         result = f_stat (fname, &fnoba);
         if (result != FR_OK) {
             // we found our first missing save slot, break
@@ -1733,7 +1733,7 @@ int saveTypeToSd(display_context_t disp, char *rom_name, int stype)
     sprintf(fname, "Found unused save slot: %04x", save_count);
     printText(fname, 3, -1, disp);
     display_show(disp);
-    sprintf(fname, "/"ED64_FIRMWARE_PATH"/%s/%s.%04x.%s", save_path, rom_name, save_count, save_type_extension);
+    sprintf(fname, "/%s/%s.%04x.%s", save_path, rom_name, save_count, save_type_extension);
 
     int size = saveTypeToSize(stype); // int byte
     TRACEF(disp, "size for save=%i", size);
@@ -1784,7 +1784,7 @@ int saveTypeToSd(display_context_t disp, char *rom_name, int stype)
 int readConfigFile(void)
 {
     TCHAR filename[32];
-    sprintf(filename, "/"ED64_FIRMWARE_PATH"/ALT64.INI");
+    sprintf(filename, "/%s/ALT64.INI", ED64_FIRMWARE_PATH);
 
     FRESULT result;
     FIL file;
@@ -1894,7 +1894,7 @@ void readSDcard(display_context_t disp, char *directory)
     //         u8 rom_cfg_file[128];
 
     //         //set rom_cfg
-    //         sprintf(rom_cfg_file, "/"ED64_FIRMWARE_PATH"/CFG/%s", frec->name);
+    //         sprintf(rom_cfg_file, "/%s/CFG/%s", ED64_FIRMWARE_PATH, frec->name);
 
     //         static uint8_t cfg_file_data[512] = {0};
 
@@ -2223,7 +2223,7 @@ void bootRom(display_context_t disp, int silent)
             TCHAR cfg_file[32];
 
             //set cfg file with last loaded cart info and save-type
-            sprintf(cfg_file, "/"ED64_FIRMWARE_PATH"/%s/LASTROM.CFG", save_path);
+            sprintf(cfg_file, "/%s/LASTROM.CFG", ED64_FIRMWARE_PATH);
 
             FRESULT result;
             FIL file;
@@ -2242,7 +2242,10 @@ void bootRom(display_context_t disp, int silent)
                     &bw          /* [OUT] Pointer to the variable to return number of bytes written */
                   );
 
-                f_puts(rom_filename, &file);
+                char *file_path;
+                sprintf(file_path, "/%s/%s", save_path, rom_filename);
+
+                f_puts(file_path, &file);
 
                 f_close(&file);
 
@@ -2268,7 +2271,7 @@ void bootRom(display_context_t disp, int silent)
             printText("try to load cheat-file...", 3, -1, disp);
 
             char cheat_filename[64];
-            sprintf(cheat_filename, "/"ED64_FIRMWARE_PATH"/CHEATS/%s.yml", rom_filename);
+            sprintf(cheat_filename, "/%s/CHEATS/%s.yml", ED64_FIRMWARE_PATH, rom_filename);
 
             int ok = readCheatFile(cheat_filename, cheat_lists);
             if (ok == 0)
@@ -2381,7 +2384,7 @@ void drawConfirmBox(display_context_t disp)
     sleep(300);
 }
 
-void drawShortInfoBox(display_context_t disp, char *text, u8 mode)
+void drawShortInfoBox(display_context_t disp, char *text, uint8_t mode)
 {    while (!(disp = display_lock()))
                 ;
     new_scroll_pos(&cursor, &page, MAX_LIST, count);
@@ -2417,7 +2420,7 @@ void readRomConfig(display_context_t disp, char *short_filename, char *full_file
     TCHAR cfg_filename[256];
     sprintf(rom_filename, "%s", short_filename);
     rom_filename[strlen(rom_filename) - 4] = '\0'; // cut extension
-    sprintf(cfg_filename, "/"ED64_FIRMWARE_PATH"/CFG/%s.CFG", rom_filename);
+    sprintf(cfg_filename, "/%s/CFG/%s.CFG", ED64_FIRMWARE_PATH, rom_filename);
 
     uint8_t rom_cfg_data[512];
 
@@ -2611,186 +2614,190 @@ void alterRomConfig(int type, int mode)
 
 void drawToplistBox(display_context_t disp, int line)
 {
-    list_pos_backup[0] = cursor;
-    list_pos_backup[1] = page;
-    int dsize = 0;
-    u8 list_size = 0;
+    // !!!!!! FIXME !!!!!!
+    // list_pos_backup[0] = cursor;
+    // list_pos_backup[1] = page;
+    // int dsize = 0;
+    // u8 list_size = 0;
 
-    if (line == 0)
-    {
-        char* path = "/"ED64_FIRMWARE_PATH"/CFG";
+    // if (line == 0)
+    // {
+        
+    //     char *path;
+    //     sprintf(path, "/%s/CFG", ED64_FIRMWARE_PATH);
 
-        FRESULT res;
-        DIR dir;
-        UINT i;
-        static FILINFO fno;
+    //     FRESULT res;
+    //     DIR dir;
+    //     UINT i;
+    //     static FILINFO fno;
 
-        //TODO: is there a better way we can count the entries perhaps a hashtable?
-        res = f_opendir(&dir, path);                       /* Open the directory */
-        if (res == FR_OK) {
-            for (;;) {
-                res = f_readdir(&dir, &fno);                   /* Read a directory item */
-                if (res != FR_OK || fno.fname[0] == 0) break;  /* Break on error or end of dir */
-                if (!fno.fattrib & !AM_DIR) {
-                    dsize++;
-                }
-            }
-            f_closedir(&dir);
-        }
+    //     //TODO: is there a better way we can count the entries perhaps a hashtable?
+    //     res = f_opendir(&dir, path);                       /* Open the directory */
+    //     if (res == FR_OK) {
+    //         for (;;) {
+    //             res = f_readdir(&dir, &fno);                   /* Read a directory item */
+    //             if (res != FR_OK || fno.fname[0] == 0) break;  /* Break on error or end of dir */
+    //             if (!fno.fattrib & !AM_DIR) {
+    //                 dsize++;
+    //             }
+    //         }
+    //         f_closedir(&dir);
+    //     }
 
-        res = f_opendir(&dir, path);                       /* Open the directory */
-        if (res == FR_OK) {
-            char toplist[dsize][256];
+    //     res = f_opendir(&dir, path);                       /* Open the directory */
+    //     if (res == FR_OK) {
+    //         char toplist[dsize][256];
 
-            for (;;) {
-                res = f_readdir(&dir, &fno);                   /* Read a directory item */
-                if (res != FR_OK || fno.fname[0] == 0) break;  /* Break on error or end of dir */
-                if (fno.fattrib & AM_DIR) {                    /* It is a directory */
-                    //i = strlen(path);
-                    // sprintf(&path[i], "/%s", fno.fname);
-                    // res = scan_files(path);                    /* Enter the directory */
-                    // if (res != FR_OK) break;
-                    // path[i] = 0;
-                } else {                                       /* It is a file. */
-                    TCHAR rom_cfg_file[128];
+    //         for (;;) {
+    //             res = f_readdir(&dir, &fno);                   /* Read a directory item */
+    //             if (res != FR_OK || fno.fname[0] == 0) break;  /* Break on error or end of dir */
+    //             if (fno.fattrib & AM_DIR) {                    /* It is a directory */
+    //                 //i = strlen(path);
+    //                 // sprintf(&path[i], "/%s", fno.fname);
+    //                 // res = scan_files(path);                    /* Enter the directory */
+    //                 // if (res != FR_OK) break;
+    //                 // path[i] = 0;
+    //             } else {                                       /* It is a file. */
+    //                 TCHAR rom_cfg_file[128];
 
-                    //set rom_cfg
-                    sprintf(rom_cfg_file, path, fno.fname);
+    //                 //set rom_cfg
+    //                 sprintf(rom_cfg_file, path, fno.fname);
 
-                    FRESULT result;
-                    FIL file;
-                    UINT bytesread;
-                    result = f_open(&file, rom_cfg_file, FA_READ);
+    //                 FRESULT result;
+    //                 FIL file;
+    //                 UINT bytesread;
+    //                 result = f_open(&file, rom_cfg_file, FA_READ);
 
-                    if (result == FR_OK)
-                    {
+    //                 if (result == FR_OK)
+    //                 {
 
-                        static uint8_t cfg_file_data[512] = {0};
+    //                     static char cfg_file_data[512] = {0};
 
-                        int fsize = f_size(&file) + 1;
+    //                     int fsize = f_size(&file) + 1;
 
-                        result =
-                        f_read (
-                            &file,        /* [IN] File object */
-                            cfg_file_data,  /* [OUT] Buffer to store read data */
-                            fsize,         /* [IN] Number of bytes to read */
-                            &bytesread    /* [OUT] Number of bytes read */
-                        );
+    //                     result =
+    //                     f_read (
+    //                         &file,        /* [IN] File object */
+    //                         cfg_file_data,  /* [OUT] Buffer to store read data */
+    //                         fsize,         /* [IN] Number of bytes to read */
+    //                         &bytesread    /* [OUT] Number of bytes read */
+    //                     );
 
-                        f_close(&file);
+    //                     f_close(&file);
 
-                        toplist[i][0] = (char)cfg_file_data[5];     //quality
-                        strcpy(toplist[i] + 1, cfg_file_data + 32); //fullpath
-                        i++;
-                    }
-                }
-            }
-            f_closedir(&dir);
+    //                     toplist[i][0] = cfg_file_data[5];     //quality
+    //                     strcpy(toplist[i] + 1, cfg_file_data + 32); //fullpath
+    //                     i++;
+    //                 }
+    //             }
+    //         }
+    //         f_closedir(&dir);
 
 
-            qsort(toplist, dsize, 256, compare_int_reverse);
+    //         qsort(toplist, dsize, 256, compare_int_reverse);
 
-            if (dsize > 15)
-                list_size = 15;
-            else
-                list_size = dsize;
+    //         if (dsize > 15)
+    //             list_size = 15;
+    //         else
+    //             list_size = dsize;
 
-            for (int c = 0; c < list_size; c++)
-                strcpy(toplist15[c], toplist[c]);
+    //         for (int c = 0; c < list_size; c++)
+    //             strcpy(toplist15[c], toplist[c]);
 
-            list_pos_backup[2] = list_size;
-        }
-    }
+    //         list_pos_backup[2] = list_size;
+    //     }
+    // }
 
-    list_size = list_pos_backup[2];
+    // list_size = list_pos_backup[2];
 
-    u8 min = 1;
-    u8 max = 15;
-    u8 real_max = 0;
+    // u8 min = 1;
+    // u8 max = 15;
+    // u8 real_max = 0;
 
-    for (int c = 0; c < list_size; c++)
-        if (toplist15[c][0] != 0)
-            real_max++;
+    // for (int c = 0; c < list_size; c++)
+    //     if (toplist15[c][0] != 0)
+    //         real_max++;
 
-    max = real_max;
+    // max = real_max;
 
-    //cursor line
-    if (line != 0)
-    {
-        if (line == 1)
-        {
-            //down
-            if (toplist_cursor < max)
-                toplist_cursor++;
-        }
-        else if (line == 2)
-        {
-            //up
-            if (toplist_cursor > min)
-                toplist_cursor--;
-        }
-    }
+    // //cursor line
+    // if (line != 0)
+    // {
+    //     if (line == 1)
+    //     {
+    //         //down
+    //         if (toplist_cursor < max)
+    //             toplist_cursor++;
+    //     }
+    //     else if (line == 2)
+    //     {
+    //         //up
+    //         if (toplist_cursor > min)
+    //             toplist_cursor--;
+    //     }
+    // }
 
-    drawBoxNumber(disp, 9); //toplist
+    // drawBoxNumber(disp, 9); //toplist
 
-    printText("          -Toplist 15-", 4, 7, disp);
-    printText(" ", 4, -1, disp);
+    // printText("          -Toplist 15-", 4, 7, disp);
+    // printText(" ", 4, -1, disp);
 
-    uint32_t forecolor;
-    uint32_t backcolor;
-    backcolor = graphics_make_color(0x00, 0x00, 0x00, 0x00); //bg
-    forecolor = graphics_make_color(0xFF, 0xFF, 0xFF, 0xFF); //fg
+    // uint32_t forecolor;
+    // uint32_t backcolor;
+    // backcolor = graphics_make_color(0x00, 0x00, 0x00, 0x00); //bg
+    // forecolor = graphics_make_color(0xFF, 0xFF, 0xFF, 0xFF); //fg
 
-    for (int t = 0; t < 15; t++)
-    {
-        int quality_level = toplist15[t][0]; //quality
-        if (quality_level != 0)
-        {
-            switch (quality_level)
-            {
-            case 1:
-                forecolor = graphics_make_color(0xFF, 0xFF, 0xFF, 0xFF); //common (white)
-                break;
-            case 2:
-                forecolor = graphics_make_color(0x00, 0xFF, 0x00, 0xCF); //uncommon (green)
-                break;
-            case 3:
-                forecolor = graphics_make_color(0x1E, 0x90, 0xFF, 0xFF); //rare (blue)
-                break;
-            case 4:
-                forecolor = graphics_make_color(0x9B, 0x30, 0xFF, 0xFF); //epic (purple)
-                break;
-            case 5:
-                forecolor = graphics_make_color(0xFF, 0xA5, 0x00, 0xFF); //legendary (orange)
-                break;
-            default:
-                break;
-            }
+    // for (int t = 0; t < 15; t++)
+    // {
+    //     int quality_level = toplist15[t][0]; //quality
+    //     if (quality_level != 0)
+    //     {
+    //         switch (quality_level)
+    //         {
+    //         case 1:
+    //             forecolor = graphics_make_color(0xFF, 0xFF, 0xFF, 0xFF); //common (white)
+    //             break;
+    //         case 2:
+    //             forecolor = graphics_make_color(0x00, 0xFF, 0x00, 0xCF); //uncommon (green)
+    //             break;
+    //         case 3:
+    //             forecolor = graphics_make_color(0x1E, 0x90, 0xFF, 0xFF); //rare (blue)
+    //             break;
+    //         case 4:
+    //             forecolor = graphics_make_color(0x9B, 0x30, 0xFF, 0xFF); //epic (purple)
+    //             break;
+    //         case 5:
+    //             forecolor = graphics_make_color(0xFF, 0xA5, 0x00, 0xFF); //legendary (orange)
+    //             break;
+    //         default:
+    //             break;
+    //         }
 
-            graphics_set_color(forecolor, backcolor);
-            //max 32 chr
+    //         graphics_set_color(forecolor, backcolor);
+    //         //max 32 chr
 
-            u8 short_name[256];
+    //         u8 short_name[256];
 
-            sprintf(short_name, "%s", toplist15[t] + 1);
+    //         sprintf(short_name, "%s", toplist15[t] + 1);
 
-            u8 *pch_s; // point-offset
-            pch_s = strrchr(short_name, '/');
+    //         u8 *pch_s; // point-offset
+    //         pch_s = strrchr(short_name, '/');
 
-            u8 *pch; // point-offset
-            pch = strrchr(pch_s, '.');
-            pch_s[30] = '\0'; //was 31
-            pch_s[pch - pch_s] = '\0';
+    //         u8 *pch; // point-offset
+    //         pch = strrchr(pch_s, '.');
+    //         pch_s[30] = '\0'; //was 31
+    //         pch_s[pch - pch_s] = '\0';
 
-            if (t + 1 == toplist_cursor)
-                printText(pch_s + 1, 5, -1, disp);
-            else
-                printText(pch_s + 1, 4, -1, disp);
+    //         if (t + 1 == toplist_cursor)
+    //             printText(pch_s + 1, 5, -1, disp);
+    //         else
+    //             printText(pch_s + 1, 4, -1, disp);
 
-            //restore color
-            graphics_set_color(graphics_make_color(0xFF, 0xFF, 0xFF, 0xFF), graphics_make_color(0x00, 0x00, 0x00, 0x00));
-        }
-    }
+    //         //restore color
+    //         graphics_set_color(graphics_make_color(0xFF, 0xFF, 0xFF, 0xFF), graphics_make_color(0x00, 0x00, 0x00, 0x00));
+    //     }
+    // }
+    // !!!!!! END FIXME !!!!!!
 }
 
 void drawRomConfigBox(display_context_t disp, int line)
@@ -4239,7 +4246,7 @@ void handleInput(display_context_t disp, sprite_t *contr)
             u8 resp = 0;
 
             //set rom_cfg
-            sprintf(rom_cfg_file, "/"ED64_FIRMWARE_PATH"/CFG/%s.CFG", rom_filename);
+            sprintf(rom_cfg_file, "/%s/CFG/%s.CFG", ED64_FIRMWARE_PATH, rom_filename);
 
 
             FRESULT result;
@@ -4625,7 +4632,7 @@ int main(void)
         }
 
         char background_path[64];
-        sprintf(background_path, "/"ED64_FIRMWARE_PATH"/wallpaper/%s", background_image);
+        sprintf(background_path, "/%s/wallpaper/%s", ED64_FIRMWARE_PATH, background_image);
 
         FRESULT fr;
         FILINFO fno;

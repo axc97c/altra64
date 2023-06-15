@@ -7,8 +7,7 @@
 #ifndef _USB_H
 #define	_USB_H
 
-//#include "types.h"
-u8 usbListener();
+uint8_t usbListener();
 
 
 #endif	/* _USB_H */

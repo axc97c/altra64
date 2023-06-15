@@ -1,13 +1,10 @@
 
 #include <libdragon.h>
-#include "types.h"
-#include "debug.h"
 
+int gCursorX;
+int gCursorY;
 
-short int gCursorX;
-short int gCursorY;
-
-int text_offset = 0;
+uint16_t text_offset = 0;
 
 void printText(char *msg, int x, int y, display_context_t dcon)
 {

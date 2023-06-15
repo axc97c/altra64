@@ -118,14 +118,14 @@ void dma_write_sram(void* src, u32 offset, u32 size) {
 
 
 
-u32 ii;
-volatile u32 *pt;
+uint32_t ii;
+volatile uint32_t *pt;
 void clean();
 
-#define MEM32(addr) *((volatile u32 *)addr)
+#define MEM32(addr) *((volatile uint32_t *)addr)
 
 
-u8 STR_intToDecString(u32 val, u8 *str) {
+uint8_t STR_intToDecString(uint32_t val, uint8_t *str) {
 
     int len;
 
@@ -161,10 +161,10 @@ u8 STR_intToDecString(u32 val, u8 *str) {
     return len;
 }
 
-void STR_intToDecStringMin(u32 val, u8 *str, u8 min_size) {
+void STR_intToDecStringMin(uint32_t val, uint8_t *str, uint8_t min_size) {
 
     int len;
-    u8 i;
+    uint8_t i;
 
     if (val < 10)len = 1;
     else

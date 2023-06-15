@@ -8,13 +8,13 @@
 #include "sys.h"
 #include "rom.h"
 
-u8 cmdTest();
-u8 cmdFill();
-u8 cmdReadRom();
-u8 cmdWriteRom();
+uint8_t cmdTest();
+uint8_t cmdFill();
+uint8_t cmdReadRom();
+uint8_t cmdWriteRom();
 
-u64 usb_buff[128];
-u8 *usb_buff8; // = (u8 *) usb_buff;
+uint64_t usb_buff[128];
+uint8_t *usb_buff8; // = (uint8_t *) usb_buff;
 
 
 #define PI_BSD_DOM1_LAT_REG	(PI_BASE_REG+0x14)
@@ -43,13 +43,13 @@ u8 *usb_buff8; // = (u8 *) usb_buff;
 #define	IO_WRITE(addr,data)	(*(volatile u32*)PHYS_TO_K1(addr)=(u32)(data))
 #define PI_BASE_REG		0x04600000
 
-extern u8 system_cic;
+extern uint8_t system_cic;
 
-u8 usbListener() {
+uint8_t usbListener() {
 
-    volatile u16 resp;
-    volatile u8 cmd;
-    usb_buff8 = (u8 *) usb_buff;
+    volatile uint16_t resp;
+    volatile uint8_t cmd;
+    usb_buff8 = (uint8_t *) usb_buff;
 
 
     if (evd_fifoRxf())return 0;
@@ -103,7 +103,7 @@ u8 usbListener() {
     return 0;
 }
 
-u8 cmdTest() {
+uint8_t cmdTest() {
 
     u16 resp;
     usb_buff8[3] = 'k';
@@ -114,7 +114,7 @@ u8 cmdTest() {
 
 }
 
-u8 cmdFill() {
+uint8_t cmdFill() {
 
     u16 resp;
     u32 i;
@@ -136,7 +136,7 @@ u8 cmdFill() {
     return 0;
 }
 
-u8 cmdReadRom() {
+uint8_t cmdReadRom() {
 
     u16 resp;
     u16 ptr;
@@ -162,7 +162,7 @@ u8 cmdReadRom() {
     return 0;
 }
 
-u8 cmdWriteRom() {
+uint8_t cmdWriteRom() {
 
     u16 resp;
     u16 ptr;

@@ -1,35 +1,32 @@
 
 #include <libdragon.h>
 #include <stdio.h>
-#include "types.h"
 #include "menu.h"
-#include "version.h"
 #include "main.h"
-#include "everdrive.h"
 
 void menu_controls(display_context_t disp)
 {
     printText("          - Controls -", 4, 4, disp);
     printText(" ", 4, -1, disp);
-    printText("      L: show CPak menu", 4, -1, disp);
+    printText("      (L): Show CPak menu", 4, -1, disp);
     printText(" ", 4, -1, disp);
-    printText("      Z: about screen", 4, -1, disp);
+    printText("      (Z): Show menu info", 4, -1, disp);
     printText(" ", 4, -1, disp);
-    printText("      A: start rom/directory", 4, -1, disp);
-    printText("         CPak", 4, -1, disp);
+    printText("      (A): Enter ROM/directory", 4, -1, disp);
+    printText("           / CPak", 4, -1, disp);
     printText(" ", 4, -1, disp);
-    printText("      B: back/cancel", 4, -1, disp);
+    printText("      (B): Back/Cancel", 4, -1, disp);
     printText(" ", 4, -1, disp);
-    printText("  START: start last rom", 4, -1, disp);
+    printText("  (START): Start last ROM", 4, -1, disp);
     printText(" ", 4, -1, disp);
-    printText(" C-left: rom info/CPak", 4, -1, disp);
-    printText("         content view", 4, -1, disp);
+    printText("   [C](<): Show ROM info/CPak", 4, -1, disp);
+    printText("           content view", 4, -1, disp);
     printText(" ", 4, -1, disp);
-    printText("C-right: rom config creen", 4, -1, disp);
+    printText("   [C](>): Edit ROM config", 4, -1, disp);
     printText(" ", 4, -1, disp);
-    printText("   C-up: view full filename", 4, -1, disp);
+    printText("   [C](^): View full filename", 4, -1, disp);
     printText(" ", 4, -1, disp);
-    printText(" C-down: Toplist 15", 4, -1, disp);
+    printText("   [C](v): Show Top 15 ROMs", 4, -1, disp);
     printText(" ", 4, -1, disp);
-    printText("  R + L: Delete file", 4, -1, disp);
+    printText("(R) + (L): Delete a file", 4, -1, disp);
 }
