@@ -55,4 +55,4 @@ jobs:
           path: |
             ./bin/*.v64
             ./bin/*.elf
-            ./res/*.INI
+            ./res/*.ini

@@ -1784,7 +1784,7 @@ int saveTypeToSd(display_context_t disp, char *rom_name, int stype)
 int readConfigFile(void)
 {
     TCHAR filename[32];
-    sprintf(filename, "/%s/ALT64.INI", ED64_FIRMWARE_PATH);
+    sprintf(filename, "/%s/ALTRA64.ini", ED64_FIRMWARE_PATH);
 
     FRESULT result;
     FIL file;
