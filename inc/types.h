@@ -9,15 +9,15 @@
 
 #include <stdint.h>
 
-#define u8 unsigned char
-#define u16 unsigned short
-#define u32 unsigned long
-#define u64 unsigned long long
+#define u8 uint8_t
+#define u16 uint16_t
+#define u32 uint32_t
+#define u64 uint64_t
 
-#define vu8 volatile unsigned char
-#define vu16 volatile unsigned short
-#define vu32 volatile unsigned long
-#define vu64 volatile unsigned long long
+#define vu8 volatile uint8_t
+#define vu16 volatile uint16_t
+#define vu32 volatile uint32_t
+#define vu64 volatile uint64_t
 
 #define s8 signed char
 #define s16 short

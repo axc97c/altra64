@@ -5,7 +5,6 @@
 //
 
 #include "types.h"
-#include "integer.h"
 #include "sd.h"
 #include "mem.h"
 #include "everdrive.h"

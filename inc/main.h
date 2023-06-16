@@ -7,14 +7,14 @@
 #define MAIN_H
 
 //TODO: these should probably be static not protos in main
-void bootRom(display_context_t disp, int silent);
-void loadrom(display_context_t disp, char *buff, int fast);
+void bootRom(surface_t *disp, int silent);
+void loadrom(surface_t *disp, char *buff, int fast);
 
-void readSDcard(display_context_t disp, char *directory);
-int saveTypeToSd(display_context_t disp, char* save_filename ,int type);
+void readSDcard(surface_t *disp, char *directory);
+int saveTypeToSd(surface_t *disp, char* save_filename ,int type);
 
-void drawShortInfoBox(display_context_t disp, char *text, uint8_t mode);
-void drawTextInput(display_context_t disp,char *msg);
+void drawShortInfoBox(surface_t *disp, char *text, uint8_t mode);
+void drawTextInput(surface_t *disp, char *msg);
 
 //#define ishexchar(c) (((c >= '0') && (c <= '9')) || ((c >= 'A') && (c <= 'F')) || ((c >= 'a') && (c <= 'f')))
 

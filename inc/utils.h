@@ -33,7 +33,7 @@ void _data_cache_invalidate_all(void);
 
 void restoreTiming(void);
 
-void simulate_boot(u32 boot_cic, u8 bios_cic, u32 *cheat_list[2]);
+void simulate_boot(uint32_t boot_cic, uint8_t bios_cic, uint32_t *cheat_list[2]);
 
 
 int get_cic_save(char *cartid, int *cic, int *save);

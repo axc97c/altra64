@@ -156,6 +156,6 @@ void pif_boot();
 int is_valid_rom(unsigned char *buffer);
 void swap_header(unsigned char* header, int loadlength);
 
-u8 getCicType(u8 bios_cic);
+uint8_t getCicType(uint8_t bios_cic);
 
 #endif
