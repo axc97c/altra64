@@ -20,7 +20,7 @@ void dbg_printf(surface_t *disp, const char *fmt, ...)
     sprintf(tmp, "%s", buf);
     printText(tmp, 3, -1, disp);
     display_show(disp);
-    sleep(3000);
+    wait_ms(3000);
 }
 
 
@@ -28,5 +28,5 @@ void dbg_print(surface_t *disp, char *fmt)
 {
     printText(fmt, 3, -1, disp); 
     display_show(disp); 
-    sleep(3000); 
+    wait_ms(3000); 
 }

@@ -849,9 +849,9 @@ void ed64_configure()
 
     if (firm >= 0x0200)
     {
-        sleep(1);
+        wait_ms(1);
         evd_setCfgBit(ED_CFG_SDRAM_ON, 0);
-        sleep(1);
+        wait_ms(1);
 
         msg = evd_readReg(REG_MAX_MSG);
 
@@ -875,10 +875,10 @@ void ed64_configure()
                 break;
             }
 
-            sleep(1);
+            wait_ms(1);
             evd_init();
         }
-        sleep(1);
+        wait_ms(1);
 
         evd_setCfgBit(ED_CFG_SDRAM_ON, 1);
     }
@@ -1867,7 +1867,7 @@ uint32_t translate_color(uint8_t *hexstring)
 void initFilesystem(void)
 {
     evd_ulockRegs();
-    sleep(10);
+    wait_ms(10);
 
     assertf(debug_init_sdfs("sd:/", -1), "Couldn't initialize SD card");
 
@@ -1991,7 +1991,7 @@ void readSDcard(surface_t *disp, char *directory)
         char error_msg[32];
         sprintf(error_msg, "CHDIR ERROR: %i", res);
         printText(error_msg, 3, -1, disp);
-        sleep(3000);
+        wait_ms(3000);
     }
 
     page = 0;
@@ -2281,7 +2281,7 @@ void bootRom(surface_t *disp, int silent)
             else
             {
                 printText("cheats not found...", 3, -1, disp);
-                sleep(2000);
+                wait_ms(2000);
                 gCheats = 0;
             }
         }
@@ -2299,7 +2299,7 @@ void bootRom(surface_t *disp, int silent)
         }
 
         evd_lockRegs();
-        sleep(10);
+        wait_ms(10);
 
         while (!(disp = display_lock()))
             ;
@@ -2381,7 +2381,7 @@ void drawConfirmBox(surface_t *disp)
     printText(" ", 9, -1, disp);
     printText("      B Cancel", 9, -1, disp);
 
-    sleep(300);
+    wait_ms(300);
 }
 
 void drawShortInfoBox(surface_t *disp, char *text, uint8_t mode)
@@ -2412,7 +2412,7 @@ void drawShortInfoBox(surface_t *disp, char *text, uint8_t mode)
         else if (mode == 2)
             playSound(4);
     }
-    sleep(300);
+    wait_ms(300);
 }
 
 void readRomConfig(surface_t *disp, char *short_filename, char *full_filename)
@@ -3153,7 +3153,7 @@ void loadFile(surface_t *disp)
         clearScreen(disp);
         u16 msg = 0;
         evd_ulockRegs();
-        sleep(10);
+        wait_ms(10);
         sprintf(rom_filename, "%s", list[cursor].filename);
         display_show(disp);
         select_mode = 9;
@@ -3558,7 +3558,7 @@ void handleInput(surface_t *disp, sprite_t *contr)
                     clearScreen(disp);
 
                     evd_ulockRegs();
-                    sleep(10);
+                    wait_ms(10);
 
                     select_mode = 9;
                                         //short          fullpath
@@ -3606,7 +3606,7 @@ void handleInput(surface_t *disp, sprite_t *contr)
                 clearScreen(disp); //part clear?
                 display_dir(list, cursor, page, MAX_LIST, count, disp);
                 drawShortInfoBox(disp, "         done", 0);
-                sleep(1000);
+                wait_ms(1000);
 
                 //reread filesystem
                 cursor_line = 0;
@@ -3833,7 +3833,7 @@ void handleInput(surface_t *disp, sprite_t *contr)
                 break;
             }
 
-            sleep(1000);
+            wait_ms(1000);
 
             input_mapping = abort_screen;
             break;
@@ -3858,7 +3858,7 @@ void handleInput(surface_t *disp, sprite_t *contr)
             clearScreen(disp); //part clear?
             display_dir(list, cursor, page, MAX_LIST, count, disp);
             drawShortInfoBox(disp, "         done", 0);
-            sleep(1000);
+            wait_ms(1000);
 
             input_mapping = abort_screen;
 
@@ -3886,7 +3886,7 @@ void handleInput(surface_t *disp, sprite_t *contr)
             clearScreen(disp); //part clear?
             display_dir(list, cursor, page, MAX_LIST, count, disp);
             drawShortInfoBox(disp, "         done", 0);
-            sleep(1000);
+            wait_ms(1000);
             input_mapping = abort_screen;
             break;
 
@@ -4060,7 +4060,7 @@ void handleInput(surface_t *disp, sprite_t *contr)
 
                     u16 msg = 0;
                     evd_ulockRegs();
-                    sleep(10);
+                    wait_ms(10);
                     sprintf(rom_filename, "%s", list[cursor].filename);
                     romInfoScreen(disp, name_file, 0);
 
@@ -4623,11 +4623,11 @@ int main(void)
                 for (int s = 0; s < 200; s++) //todo: this blocks for 2 seconds (splashscreen)! is there a better way before the main loop starts!
                 {
                     sndUpdate();
-                    sleep(10);
+                    wait_ms(10);
                 }
             }
             else {
-                sleep(2000);
+                wait_ms(2000);
             }
         }
 
@@ -4719,7 +4719,7 @@ int main(void)
             }
 
             if (input_mapping == file_manager)
-                sleep(60);
+                wait_ms(60);
 
             if (input_mapping == char_input)
             {
@@ -4762,7 +4762,7 @@ int main(void)
                 display_show(disp);
             } //mapping 2 chr input drawings
 
-            //sleep(10);
+            //wait_ms(10);
         }
     }
     else
