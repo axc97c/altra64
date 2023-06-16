@@ -9,6 +9,6 @@
 sprite_t *loadImage32DFS(char *fname);
 sprite_t *loadImageDFS(char *fname);
 sprite_t *loadImage32(u8 *tbuf, int size);
-void drawImage(display_context_t dcon, sprite_t *sprite);
+void drawImage(surface_t *dcon, sprite_t *sprite);
 
 #endif

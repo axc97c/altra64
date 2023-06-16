@@ -6,7 +6,7 @@
 #include "menu.h"
 #include "sys.h"
 
-void dbg_printf(display_context_t disp, const char *fmt, ...)
+void dbg_printf(surface_t *disp, const char *fmt, ...)
 {
     char buf[256] = {0};
     setbuf(stderr, buf);
@@ -24,7 +24,7 @@ void dbg_printf(display_context_t disp, const char *fmt, ...)
 }
 
 
-void dbg_print(display_context_t disp, char *fmt)
+void dbg_print(surface_t *disp, char *fmt)
 {
     printText(fmt, 3, -1, disp); 
     display_show(disp); 

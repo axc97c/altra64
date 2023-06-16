@@ -14,7 +14,7 @@
     #define TRACE(disp, text)    do { if (0) dbg_print(disp, text); } while (0)
 #endif
 
-void dbg_printf(display_context_t disp, const char *fmt, ...);
-void dbg_print(display_context_t disp, char *fmt);
+void dbg_printf(surface_t *disp, const char *fmt, ...);
+void dbg_print(surface_t *disp, char *fmt);
 
 #endif

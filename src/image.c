@@ -160,7 +160,7 @@ sprite_t *loadImage32DFS(char *fname) {
 /*
  * Draw an image to the screen using the sprite passed.
  */
-void drawImage(display_context_t dcon, sprite_t *sprite) {
+void drawImage(surface_t *dcon, sprite_t *sprite) {
     int x, y = 0;
 
     rdp_sync(SYNC_PIPE);
