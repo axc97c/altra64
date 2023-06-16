@@ -47,7 +47,7 @@ OBJDIR = ./obj
 BINDIR = ./bin
 TOOLSDIR = ./tools
 
-EXTRA_LIBS = -lmad -lmikmod -lyaml
+EXTRA_LIBS = -lmikmod -lyaml
 
 
 CFLAGS = -std=gnu99 $(SET_CART_TYPE) $(SET_DEBUG)
