@@ -128,8 +128,6 @@ u16 cursor_history_pos = 0;
 
 u8 empty = 0;
 
-FATFS *fs;
-
 //start with filebrowser menu key settings
 enum InputMap
 {
@@ -144,7 +142,6 @@ enum InputMap
     toplist,
     mpk_choice,
     mpk_quick_backup,
-    mp3,
     abort_screen,
     control_screen,
     delete_prompt,
@@ -191,7 +188,7 @@ sprite_t *splashscreen; //splash screen
 
 //config file theme settings
 uint32_t border_color_1 = 0xFFFFFFFF; //hex 0xRRGGBBAA AA=transparenxy
-uint32_t border_color_2 = 0x3F3F3FFF;
+uint32_t border_color_2 = 0xFFFFFFFF;
 uint32_t box_color = 0x00000080;
 uint32_t selection_color = 0x6495ED60;
 uint32_t selection_font_color = 0xFFFFFFFF;
@@ -2295,8 +2292,7 @@ void bootRom(surface_t *disp, int silent)
         evd_lockRegs();
         wait_ms(10);
 
-        while (!(disp = display_lock()))
-            ;
+        while (!(disp = display_lock()));
         //blank screen to avoid glitches
 
         graphics_fill_screen(disp, 0x000000FF);
@@ -2354,8 +2350,8 @@ void drawTextInput(surface_t *disp, char *msg)
 }
 
 void drawConfirmBox(surface_t *disp)
-{    while (!(disp = display_lock()))
-                ;
+{
+    while (!(disp = display_lock()));
     new_scroll_pos(&cursor, &page, MAX_LIST, count);
     clearScreen(disp); //part clear?
     display_dir(list, cursor, page, MAX_LIST, count, disp);
@@ -2379,8 +2375,8 @@ void drawConfirmBox(surface_t *disp)
 }
 
 void drawShortInfoBox(surface_t *disp, char *text, uint8_t mode)
-{    while (!(disp = display_lock()))
-                ;
+{
+    while (!(disp = display_lock()));
     new_scroll_pos(&cursor, &page, MAX_LIST, count);
     clearScreen(disp); //part clear?
     display_dir(list, cursor, page, MAX_LIST, count, disp);
@@ -3054,8 +3050,7 @@ void drawSet4(surface_t *disp)
 
 void showDeletePrompt(surface_t *disp)
 {
-    while (!(disp = display_lock()))
-                ;
+    while (!(disp = display_lock()));
     new_scroll_pos(&cursor, &page, MAX_LIST, count);
     clearScreen(disp);
     display_dir(list, cursor, page, MAX_LIST, count, disp);
@@ -3072,8 +3067,7 @@ void showDeletePrompt(surface_t *disp)
 
 void showAboutScreen(surface_t *disp)
 {
-    while (!(disp = display_lock()))
-                ;
+    while (!(disp = display_lock()));
     new_scroll_pos(&cursor, &page, MAX_LIST, count);
     clearScreen(disp); //part clear?
     display_dir(list, cursor, page, MAX_LIST, count, disp);
@@ -3087,8 +3081,7 @@ void showAboutScreen(surface_t *disp)
 }
 void showControlScreen(surface_t *disp)
 {
-    while (!(disp = display_lock()))
-                ;
+    while (!(disp = display_lock()));
     new_scroll_pos(&cursor, &page, MAX_LIST, count);
     clearScreen(disp); //part clear?
     display_dir(list, cursor, page, MAX_LIST, count, disp);
@@ -3139,8 +3132,7 @@ void loadFile(surface_t *disp)
 
     if (ft != 2)
     {
-        while (!(disp = display_lock()))
-            ;
+        while (!(disp = display_lock()));
 
         clearScreen(disp);
         u16 msg = 0;
@@ -3155,6 +3147,7 @@ void loadFile(surface_t *disp)
     case 1:
         if (quick_boot) //write to the file
         {
+            while (!(disp = display_lock()));
             FRESULT result;
             FIL file;
             result = f_open(&file, "/"ED64_FIRMWARE_PATH"/LASTROM.CFG", FA_WRITE | FA_CREATE_ALWAYS);
@@ -3194,8 +3187,7 @@ void loadFile(surface_t *disp)
         }
         break;
     case 2:
-        while (!(disp = display_lock()))
-            ;
+        while (!(disp = display_lock()));
         clearScreen(disp); //part clear?
         display_dir(list, cursor, page, MAX_LIST, count, disp);
         display_show(disp);
@@ -3260,8 +3252,7 @@ void handleInput(surface_t *disp, sprite_t *contr)
                     }
 
                     //end
-                    while (!(disp = display_lock()))
-                        ;
+                    while (!(disp = display_lock()));
 
                     new_scroll_pos(&cursor, &page, MAX_LIST, count);
 
@@ -3279,8 +3270,7 @@ void handleInput(surface_t *disp, sprite_t *contr)
             set = 1;
             break;
         case rom_config_box:
-            while (!(disp = display_lock()))
-                ;
+            while (!(disp = display_lock()));
 
             new_scroll_pos(&cursor, &page, MAX_LIST, count);
             clearScreen(disp); //part clear?
@@ -3291,8 +3281,7 @@ void handleInput(surface_t *disp, sprite_t *contr)
             input_mapping = rom_config_box;
             break;
         case toplist:
-            while (!(disp = display_lock()))
-                ;
+            while (!(disp = display_lock()));
 
             drawBg(disp); //background
             drawToplistBox(disp, 2);
@@ -3334,8 +3323,7 @@ void handleInput(surface_t *disp, sprite_t *contr)
                         }
                     }
 
-                    while (!(disp = display_lock()))
-                        ;
+                    while (!(disp = display_lock()));
 
                     new_scroll_pos(&cursor, &page, MAX_LIST, count);
                     clearScreen(disp); //part clear?
@@ -3352,8 +3340,7 @@ void handleInput(surface_t *disp, sprite_t *contr)
             set = 3;
             break;
         case rom_config_box:
-            while (!(disp = display_lock()))
-                ;
+            while (!(disp = display_lock()));
 
             new_scroll_pos(&cursor, &page, MAX_LIST, count);
             clearScreen(disp); //part clear?
@@ -3366,8 +3353,7 @@ void handleInput(surface_t *disp, sprite_t *contr)
             input_mapping = rom_config_box;
             break;
         case toplist:
-            while (!(disp = display_lock()))
-                ;
+            while (!(disp = display_lock()));
 
             drawBg(disp);
             drawToplistBox(disp, 1);
@@ -3393,8 +3379,7 @@ void handleInput(surface_t *disp, sprite_t *contr)
                     cursor = page;
                 }
 
-                while (!(disp = display_lock()))
-                    ;
+                while (!(disp = display_lock()));
 
                 new_scroll_pos(&cursor, &page, MAX_LIST, count);
                 clearScreen(disp); //part clear?
@@ -3410,8 +3395,7 @@ void handleInput(surface_t *disp, sprite_t *contr)
             set = 4;
             break;
         case rom_config_box:
-            while (!(disp = display_lock()))
-                ;
+            while (!(disp = display_lock()));
 
             new_scroll_pos(&cursor, &page, MAX_LIST, count);
             clearScreen(disp); //part clear?
@@ -3445,8 +3429,7 @@ void handleInput(surface_t *disp, sprite_t *contr)
                     cursor = page;
                 }
 
-                while (!(disp = display_lock()))
-                    ;
+                while (!(disp = display_lock()));
 
                 new_scroll_pos(&cursor, &page, MAX_LIST, count);
                 clearScreen(disp); //part clear?
@@ -3467,8 +3450,7 @@ void handleInput(surface_t *disp, sprite_t *contr)
 
         case rom_config_box:
 
-            while (!(disp = display_lock()))
-                ;
+            while (!(disp = display_lock()));
 
             new_scroll_pos(&cursor, &page, MAX_LIST, count);
             clearScreen(disp); //part clear?
@@ -3518,8 +3500,7 @@ void handleInput(surface_t *disp, sprite_t *contr)
 
                     u8 *file_name = strrchr(lastrom_cfg_data, '/');
 
-                    while (!(disp = display_lock()))
-                        ;
+                    while (!(disp = display_lock()));
                     clearScreen(disp);
 
                     evd_ulockRegs();
@@ -3565,8 +3546,7 @@ void handleInput(surface_t *disp, sprite_t *contr)
                 printText(" ", 9, -1, disp);
                 printText("search...", 9, -1, disp);
                 mpk_to_file(disp, input_text, 0);
-                while (!(disp = display_lock()))
-                ;
+                while (!(disp = display_lock()));
                 new_scroll_pos(&cursor, &page, MAX_LIST, count);
                 clearScreen(disp); //part clear?
                 display_dir(list, cursor, page, MAX_LIST, count, disp);
@@ -3604,8 +3584,7 @@ void handleInput(surface_t *disp, sprite_t *contr)
             input_mapping = mempak_menu;
             if (sound_on)
                 playSound(2);
-            while (!(disp = display_lock()))
-                ;
+            while (!(disp = display_lock()));
             new_scroll_pos(&cursor, &page, MAX_LIST, count);
             clearScreen(disp); //part clear?
             display_dir(list, cursor, page, MAX_LIST, count, disp);
@@ -3657,8 +3636,7 @@ void handleInput(surface_t *disp, sprite_t *contr)
         case mempak_menu:
 
             //c-up or A
-            while (!(disp = display_lock()))
-                ;
+            while (!(disp = display_lock()));
                 new_scroll_pos(&cursor, &page, MAX_LIST, count);
                 clearScreen(disp); //part clear?
                 display_dir(list, cursor, page, MAX_LIST, count, disp);
@@ -3700,8 +3678,7 @@ void handleInput(surface_t *disp, sprite_t *contr)
 
             if (list[cursor].type != DT_DIR && empty == 0)
             {
-                while (!(disp = display_lock()))
-                ;
+                while (!(disp = display_lock()));
                 new_scroll_pos(&cursor, &page, MAX_LIST, count);
                 clearScreen(disp); //part clear?
                 display_dir(list, cursor, page, MAX_LIST, count, disp);
@@ -3755,8 +3732,7 @@ void handleInput(surface_t *disp, sprite_t *contr)
 
         case mpk_format:
             // format mpk
-            while (!(disp = display_lock()))
-                ;
+            while (!(disp = display_lock()));
             new_scroll_pos(&cursor, &page, MAX_LIST, count);
             clearScreen(disp); //part clear?
             display_dir(list, cursor, page, MAX_LIST, count, disp);
@@ -3783,8 +3759,7 @@ void handleInput(surface_t *disp, sprite_t *contr)
                 }
                 else
                 {
-                    while (!(disp = display_lock()))
-                ;
+                    while (!(disp = display_lock()));
                     new_scroll_pos(&cursor, &page, MAX_LIST, count);
                     clearScreen(disp); //part clear?
                     display_dir(list, cursor, page, MAX_LIST, count, disp);
@@ -3805,11 +3780,10 @@ void handleInput(surface_t *disp, sprite_t *contr)
 
         case mpk_restore:
             //restore mpk
-            while (!(disp = display_lock()))
-                ;
-                new_scroll_pos(&cursor, &page, MAX_LIST, count);
-                clearScreen(disp); //part clear?
-                display_dir(list, cursor, page, MAX_LIST, count, disp);
+            while (!(disp = display_lock()));
+            new_scroll_pos(&cursor, &page, MAX_LIST, count);
+            clearScreen(disp); //part clear?
+            display_dir(list, cursor, page, MAX_LIST, count, disp);
             drawBoxNumber(disp, 2);
             display_show(disp);
 
@@ -3817,8 +3791,7 @@ void handleInput(surface_t *disp, sprite_t *contr)
             printText(" ", 9, -1, disp);
 
             file_to_mpk(disp, rom_filename);
-            while (!(disp = display_lock()))
-                ;
+            while (!(disp = display_lock()));
             new_scroll_pos(&cursor, &page, MAX_LIST, count);
             clearScreen(disp); //part clear?
             display_dir(list, cursor, page, MAX_LIST, count, disp);
@@ -3832,11 +3805,10 @@ void handleInput(surface_t *disp, sprite_t *contr)
 
         case mpk_quick_backup:
             //quick-backup
-            while (!(disp = display_lock()))
-                ;
-                new_scroll_pos(&cursor, &page, MAX_LIST, count);
-                clearScreen(disp); //part clear?
-                display_dir(list, cursor, page, MAX_LIST, count, disp);
+            while (!(disp = display_lock()));
+            new_scroll_pos(&cursor, &page, MAX_LIST, count);
+            clearScreen(disp); //part clear?
+            display_dir(list, cursor, page, MAX_LIST, count, disp);
             drawBoxNumber(disp, 2);
             display_show(disp);
 
@@ -3845,8 +3817,7 @@ void handleInput(surface_t *disp, sprite_t *contr)
             printText("search...", 9, -1, disp);
 
             mpk_to_file(disp, list[cursor].filename, 1); //quick
-            while (!(disp = display_lock()))
-                ;
+            while (!(disp = display_lock()));
             new_scroll_pos(&cursor, &page, MAX_LIST, count);
             clearScreen(disp); //part clear?
             display_dir(list, cursor, page, MAX_LIST, count, disp);
@@ -3901,8 +3872,7 @@ void handleInput(surface_t *disp, sprite_t *contr)
 
                     //preload config or file header
                     readRomConfig(disp, rom_filename, name_file);
-                    while (!(disp = display_lock()))
-                ;
+                    while (!(disp = display_lock()));
                     new_scroll_pos(&cursor, &page, MAX_LIST, count);
                     clearScreen(disp); //part clear?
                     display_dir(list, cursor, page, MAX_LIST, count, disp);
@@ -3951,8 +3921,7 @@ void handleInput(surface_t *disp, sprite_t *contr)
         {
         case file_manager:
             scopy(pwd, list_pwd_backup);
-            while (!(disp = display_lock()))
-                ;
+            while (!(disp = display_lock()));
 
             drawBg(disp); //background
 
@@ -4014,14 +3983,12 @@ void handleInput(surface_t *disp, sprite_t *contr)
                 if (!strcmp(extension, "Z64") || !strcmp(extension, "V64") || !strcmp(extension, "N64"))
                 { //rom
                     //load rom
-                    while (!(disp = display_lock()))
-                    ;
+                    while (!(disp = display_lock()));
                     new_scroll_pos(&cursor, &page, MAX_LIST, count);
                     clearScreen(disp); //part clear?
                     display_dir(list, cursor, page, MAX_LIST, count, disp);
 
                     drawBoxNumber(disp, 3); //rominfo
-                    display_show(disp);
 
                     u16 msg = 0;
                     evd_ulockRegs();
@@ -4036,8 +4003,7 @@ void handleInput(surface_t *disp, sprite_t *contr)
                 }
                 else if (!strcmp(extension, "MPK"))
                 { //mpk file
-                  while (!(disp = display_lock()))
-                  ;
+                  while (!(disp = display_lock()));
                     clearScreen(disp);
                     drawBoxNumber(disp, 4);
                     display_show(disp);
@@ -4085,8 +4051,7 @@ void handleInput(surface_t *disp, sprite_t *contr)
 
             case mempak_menu:
 
-                        while (!(disp = display_lock()))
-                        ;
+                        while (!(disp = display_lock()));
                         if (sound_on)
                           playSound(2);
 
@@ -4126,8 +4091,7 @@ void handleInput(surface_t *disp, sprite_t *contr)
         // open
         case file_manager:
         {
-            while (!(disp = display_lock()))
-                ;
+            while (!(disp = display_lock()));
 
             if (list[cursor].type == DT_DIR && empty == 0)
             {
@@ -4174,8 +4138,7 @@ void handleInput(surface_t *disp, sprite_t *contr)
         case mempak_menu:
         {
             //open up charinput screen
-            while (!(disp = display_lock()))
-                ;
+            while (!(disp = display_lock()));
             new_scroll_pos(&cursor, &page, MAX_LIST, count);
             clearScreen(disp); //part clear?
             input_mapping = char_input;
@@ -4245,8 +4208,7 @@ void handleInput(surface_t *disp, sprite_t *contr)
 
                 f_close(&file);
 
-                while (!(disp = display_lock()))
-                ;
+                while (!(disp = display_lock()));
                 drawRomConfigBox(disp, 0);
                 display_show(disp);
                 drawShortInfoBox(disp, "         done", 0);
@@ -4274,8 +4236,7 @@ void handleInput(surface_t *disp, sprite_t *contr)
         {
             //rom info screen
 
-            while (!(disp = display_lock()))
-                ;
+            while (!(disp = display_lock()));
 
             clearScreen(disp); //part clear?
             display_dir(list, cursor, page, MAX_LIST, count, disp);
@@ -4298,8 +4259,7 @@ void handleInput(surface_t *disp, sprite_t *contr)
                 
                 f_unlink(name_file);
 
-                while (!(disp = display_lock()))
-                    ;
+                while (!(disp = display_lock()));
                 graphics_set_color(graphics_make_color(0xFF, 0xFF, 0xFF, 0xFF), graphics_make_color(0x00, 0x00, 0x00, 0x00));
                 new_scroll_pos(&cursor, &page, MAX_LIST, count);
                 clearScreen(disp);
@@ -4323,8 +4283,7 @@ void handleInput(surface_t *disp, sprite_t *contr)
 
             if (!(strcmp(pwd, "/") == 0))
             {
-                while (!(disp = display_lock()))
-                    ;
+                while (!(disp = display_lock()));
 
                 //replace by strstr()? :>
                 int slash_pos = 0;
@@ -4377,8 +4336,7 @@ void handleInput(surface_t *disp, sprite_t *contr)
                         cursor_line = 0;
                 }
 
-                while (!(disp = display_lock()))
-                    ;
+                while (!(disp = display_lock()));
 
                 new_scroll_pos(&cursor, &page, MAX_LIST, count);
 
@@ -4392,8 +4350,7 @@ void handleInput(surface_t *disp, sprite_t *contr)
         case mempak_menu:
         case delete_prompt:
 
-            while (!(disp = display_lock()))
-                ;
+            while (!(disp = display_lock()));
 
             graphics_set_color(graphics_make_color(0xFF, 0xFF, 0xFF, 0xFF), graphics_make_color(0x00, 0x00, 0x00, 0x00));
             new_scroll_pos(&cursor, &page, MAX_LIST, count);
@@ -4423,8 +4380,7 @@ void handleInput(surface_t *disp, sprite_t *contr)
         case toplist:
 
             //leave toplist
-            while (!(disp = display_lock()))
-                ;
+            while (!(disp = display_lock()));
 
             readSDcard(disp, list_pwd_backup);
 
@@ -4447,8 +4403,7 @@ void handleInput(surface_t *disp, sprite_t *contr)
             break;
 
         default:
-            while (!(disp = display_lock()))
-                ;
+            while (!(disp = display_lock()));
 
             clearScreen(disp); //part clear?
             display_dir(list, cursor, page, MAX_LIST, count, disp);
@@ -4550,8 +4505,7 @@ int main(void)
         static surface_t *disp;
 
         //Grab a render buffer
-        while (!(disp = display_lock()))
-            ;
+        while (!(disp = display_lock()));
 
         //backgrounds from ramfs/libdragonfs
 
@@ -4608,8 +4562,7 @@ int main(void)
         // list_dir_font_color = translate_color(list_dir_font_color_s);
         // !!!!!!! FINISH FIXME !!!!!!!
 
-        while (!(disp = display_lock()))
-            ;
+        while (!(disp = display_lock()));
 
         drawBg(disp);           //new
         drawBoxNumber(disp, 1); //new
@@ -4622,8 +4575,7 @@ int main(void)
 
         backupSaveData(disp);
 
-        while (!(disp = display_lock()))
-            ;
+        while (!(disp = display_lock()));
 
         sprintf(pwd, "%s", "/");
         readSDcard(disp, "/");
@@ -4657,9 +4609,7 @@ int main(void)
 
             if (input_mapping == char_input)
             {
-                while (!(disp = display_lock())) {
-                    ;
-                }
+                while (!(disp = display_lock()));
 
                 graphics_draw_sprite(disp, 0, 0, contr);
 
