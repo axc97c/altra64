@@ -179,10 +179,9 @@ short int gCheats = 0; /* 0 = off, 1 = select, 2 = all */
 short int force_tv = 0;
 short int boot_country = 0;
 
-static resolution_t res = RESOLUTION_320x240;
 
 //background sprites
-sprite_t *loadPng(u8 *png_filename);
+sprite_t *loadPng(uint8_t *png_filename);
 sprite_t *background;   //background
 sprite_t *splashscreen; //splash screen
 
@@ -4418,16 +4417,16 @@ void handleInput(surface_t *disp, sprite_t *contr)
 }
 
 //entry point
-int main(void)
-{
-    int fast_boot = 0;
+int main(void) {
+
+    bool fast_boot = false;
 
     //reserve memory
     list = malloc(sizeof(direntry_t));
 
     //dfs init for the rom-attached virtual filesystem
-    if (dfs_init(DFS_DEFAULT_LOCATION) == DFS_ESUCCESS)
-    {
+    if (dfs_init(DFS_DEFAULT_LOCATION) == DFS_ESUCCESS) {
+
         // everdrive initial function
         ed64_configure();
 
@@ -4436,7 +4435,7 @@ int main(void)
         int save_job = evd_readReg(REG_SAV_CFG); //TODO: or the firmware is V3
 
         if (save_job != 0) {
-            fast_boot = 1;
+            fast_boot = true;
         }
 
         rdp_init();
@@ -4451,12 +4450,10 @@ int main(void)
         //n64 initialization
 
         //sd card speed settings from config
-        if (sd_speed == 2)
-        {
+        if (sd_speed == 2) {
             bi_speed50();
         }
-        else
-        {
+        else {
             bi_speed25();
         }
 
@@ -4470,8 +4467,7 @@ int main(void)
          * 2      | 0         | PAL
          * 3      | 2         | M-PAL
          */
-        switch (tv_mode)
-        {
+        switch (tv_mode) {
             case 1:
                 *(u32 *)0x80000300 = 1U; // NTSC
                 break;
@@ -4489,8 +4485,7 @@ int main(void)
 
         //init_interrupts();
 
-        if (sound_on)
-        {
+        if (sound_on) {
             //load soundsystem
             audio_init(44100, 8);
             sndInit();
@@ -4499,7 +4494,7 @@ int main(void)
         //timer_init(); no use of timers yet...
 
         //background
-        display_init(res, DEPTH_32_BPP, 3, GAMMA_NONE, ANTIALIAS_RESAMPLE);
+        display_init(RESOLUTION_320x240, DEPTH_32_BPP, 3, GAMMA_NONE, ANTIALIAS_RESAMPLE);
 
         //bg buffer
         static surface_t *disp;
@@ -4509,14 +4504,13 @@ int main(void)
 
         //backgrounds from ramfs/libdragonfs
 
-        if (!fast_boot)
-        {
+        if (!fast_boot) {
+
             splashscreen = read_sprite("rom:/sprites/splash.sprite");
             graphics_draw_sprite(disp, 0, 0, splashscreen); //start-picture
             display_show(disp);
 
-            if (sound_on)
-            {
+            if (sound_on) {
                 playSound(1);
                 for (int s = 0; s < 200; s++) //todo: this blocks for 2 seconds (splashscreen)! is there a better way before the main loop starts!
                 {
@@ -4537,12 +4531,10 @@ int main(void)
 
         fr = f_stat(background_path, &fno);
 
-        if (fr == FR_OK)
-        {
+        if (fr == FR_OK) {
             background = loadPng(background_path);
         }
-        else
-        {
+        else {
              background = read_sprite("rom:/sprites/background.sprite");
         }
 
@@ -4604,11 +4596,12 @@ int main(void)
 
             handleInput(disp, contr);
 
-            if (input_mapping == file_manager)
+            if (input_mapping == file_manager) {
                 wait_ms(60);
+            }
 
-            if (input_mapping == char_input)
-            {
+            if (input_mapping == char_input) {
+
                 while (!(disp = display_lock()));
 
                 graphics_draw_sprite(disp, 0, 0, contr);
