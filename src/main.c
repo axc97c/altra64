@@ -95,7 +95,7 @@ typedef struct
 
 } configuration_t;
 
-volatile u32 *romaddr_ptr = (u32 *)ROM_ADDR;
+volatile uint32_t *romaddr_ptr = (vu32 *)ROM_ADDR;
 unsigned int gBootCic = CIC_6102;
 
 static void *bg_buffer;
@@ -110,9 +110,6 @@ extern void *__safe_buffer[];
 int firm_found = 0;
 char rom_config[10];
 
-surface_t lockVideo(int wait);
-void unlockVideo(surface_t *dc);
-
 int select_mode = 0;
 int toplist_reload = 1;
 int toplist_cursor = 0;
@@ -124,8 +121,8 @@ int boot_save = 0;
 
 int cursor_line = 0;
 int cursor_lastline = 0;
-u16 cursor_history[32];
-u16 cursor_history_pos = 0;
+uint16_t cursor_history[32];
+uint16_t cursor_history_pos = 0;
 
 u8 empty = 0;
 
@@ -168,7 +165,7 @@ char curr_dirname[64];
 char pwd[64];
 TCHAR rom_filename[256];
 
-u32 rom_buff[128]; //rom buffer
+uint32_t rom_buff[128]; //rom buffer
 u8 *rom_buff8;     //rom buffer
 
 u8 *firmware;
@@ -825,9 +822,9 @@ void updateFirmware(char *filename)
 //everdrive init functions
 void ed64_configure()
 {
-    u16 msg = 0;
-    u8 buff[16];
-    u16 firm;
+    uint16_t msg = 0;
+    uint8_t buff[16];
+    uint16_t firm;
 
     evd_init();
     //REG_MAX_MSG
@@ -838,7 +835,7 @@ void ed64_configure()
 
     firm = evd_getFirmVersion();
 
-    if (firm >= 0x0200)
+    if (firm >= 0x0214)
     {
         wait_ms(1);
         evd_setCfgBit(ED_CFG_SDRAM_ON, 0);
@@ -856,10 +853,14 @@ void ed64_configure()
                 case 0x0214:
                 updateFirmware("rom:/ed64_firmware/firmware_v2.rbf");
                 break;
-                case 0x0250:
+                case 0x0232:
+                case 0x0233:
                 updateFirmware("rom:/ed64_firmware/firmware_v2_5.rbf");
                 break;
                 case 0x0300:
+                case 0x0301:
+                case 0x0302:
+                case 0x0303:
                 updateFirmware("rom:/ed64_firmware/firmware_v3.rbf");
                 break;
                 default:
@@ -2004,7 +2005,7 @@ void readSDcard(surface_t *disp, char *directory)
  * - One for the "at boot" cheats
  * - Another for the "in-game" cheats
  */
-int readCheatFile(TCHAR *filename, u32 *cheat_lists[2])
+int readCheatFile(TCHAR *filename, uint32_t *cheat_lists[2])
 {
     // YAML parser
     yaml_parser_t parser;
@@ -2014,13 +2015,13 @@ int readCheatFile(TCHAR *filename, u32 *cheat_lists[2])
     int is_code = 0;
     int code_on = 1;
     int done = 0;
-    u32 *list1;
-    u32 *list2;
+    uint32_t *list1;
+    uint32_t *list2;
     char *next;
 
     int repeater = 0;
-    u32 address;
-    u32 value;
+    uint32_t address;
+    uint32_t value;
 
     yaml_parser_initialize(&parser);
 
@@ -2048,14 +2049,14 @@ int readCheatFile(TCHAR *filename, u32 *cheat_lists[2])
          * The cheat list in this case fits into exactly 8 bytes (2 words):
          *   0x80001234, 0x0000FFFF
          */
-        list1 = calloc(1, fsize + 2 * sizeof(u32)); // Plus 2 words to be safe
+        list1 = calloc(1, fsize + 2 * sizeof(uint32_t)); // Plus 2 words to be safe
         if (!list1)
         {
             // Free
             free(cheatfile);
             return -2; // Out of memory
         }
-        list2 = &list1[fsize / sizeof(u32) / 2];
+        list2 = &list1[fsize / sizeof(uint32_t) / 2];
         cheat_lists[0] = list1;
         cheat_lists[1] = list2;
 
@@ -2250,12 +2251,12 @@ void bootRom(surface_t *disp, int silent)
         TRACE(disp, "Cartridge-Savetype set");
         TRACE(disp, "information stored for reboot-save...");
 
-        u32 cart, country;
-        u32 info = *(vu32 *)0xB000003C;
+        uint32_t cart, country;
+        uint32_t info = *(vu32 *)0xB000003C;
         cart = info >> 16;
         country = (info >> 8) & 0xFF;
 
-        u32 *cheat_lists[2] = {NULL, NULL};
+        uint32_t *cheat_lists[2] = {NULL, NULL};
         if (cheats_on)
         {
             gCheats = 1;
@@ -3016,23 +3017,6 @@ void drawSet3(surface_t *disp)
     graphics_draw_text(disp, 209, 100, "U");
 }
 
-surface_t lockVideo(int wait)
-{
-    surface_t *dc;
-
-    if (wait)
-        while (!(dc = display_lock()))
-            ;
-    else
-        dc = display_lock();
-    return *dc;
-}
-
-void unlockVideo(surface_t *dc)
-{
-    if (dc)
-        display_show(dc);
-}
 
 void drawSet4(surface_t *disp)
 {
@@ -3141,7 +3125,7 @@ void loadFile(surface_t *disp)
         while (!(disp = display_lock()));
 
         clearScreen(disp);
-        u16 msg = 0;
+        uint16_t msg = 0;
         evd_ulockRegs();
         wait_ms(10);
         sprintf(rom_filename, "%s", list[cursor].filename);
@@ -3996,7 +3980,7 @@ void handleInput(surface_t *disp, sprite_t *contr)
 
                     drawBoxNumber(disp, 3); //rominfo
 
-                    u16 msg = 0;
+                    uint16_t msg = 0;
                     evd_ulockRegs();
                     wait_ms(10);
                     sprintf(rom_filename, "%s", list[cursor].filename);
@@ -4476,13 +4460,13 @@ int main(void) {
          */
         switch (tv_mode) {
             case 1:
-                *(u32 *)0x80000300 = 1U; // NTSC
+                *(vu32 *)0x80000300 = 1U; // NTSC
                 break;
             case 2:
-                *(u32 *)0x80000300 = 0U; // PAL
+                *(vu32 *)0x80000300 = 0U; // PAL
                 break;
             case 3:
-                *(u32 *)0x80000300 = 2U; // M-PAL
+                *(vu32 *)0x80000300 = 2U; // M-PAL
                 break;
             default:
                 // Do nothing. Required to make sure no mode other than 0..2 is used.
