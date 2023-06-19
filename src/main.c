@@ -179,7 +179,7 @@ short int boot_country = 0;
 
 
 //background sprites
-sprite_t *loadPng(uint8_t *png_filename);
+sprite_t *loadPng(char *png_filename);
 sprite_t *background;   //background
 sprite_t *splashscreen; //splash screen
 
@@ -1032,7 +1032,7 @@ void romInfoScreen(surface_t *disp, u8 *buff, int silent)
     }
 }
 
-sprite_t *loadPng(u8 *png_filename)
+sprite_t *loadPng(char *png_filename)
 {
     TCHAR *filename = (TCHAR *)malloc(slen(png_filename));
     sprintf(filename, "%s", png_filename);
