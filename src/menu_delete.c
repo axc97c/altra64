@@ -8,7 +8,7 @@
 #include "everdrive.h"
 
 
-void menu_delete(display_context_t disp, bool isdir)
+void menu_delete(surface_t *disp, bool isdir)
 {	
 	if (isdir)
 	{

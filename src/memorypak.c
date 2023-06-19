@@ -98,7 +98,7 @@ char ___CountBlocks(char *bMemPakBinary, char *aNoteSizes)
 }
 
 //old method to write a file to the mempak at controller 1
-int file_to_mpk(display_context_t disp, u8 *filename)
+int file_to_mpk(surface_t *disp, u8 *filename)
 {
     enum MemoryPakFormat memorypak_format;
     u8 buff[64];
@@ -154,7 +154,7 @@ int file_to_mpk(display_context_t disp, u8 *filename)
     return (int)memorypak_format; //TODO: should return enum
 }
 
-void view_mpk_file(display_context_t disp, char *mpk_filename)
+void view_mpk_file(surface_t *disp, char *mpk_filename)
 {
     u8 buff[64];
 
@@ -309,7 +309,7 @@ void view_mpk_file(display_context_t disp, char *mpk_filename)
     }
 }
 
-void view_mpk(display_context_t disp)
+void view_mpk(surface_t *disp)
 {
     int err;
 
@@ -380,7 +380,7 @@ void view_mpk(display_context_t disp)
 }
 
 //old function to dump a ControllerPak to a file
-void mpk_to_file(display_context_t disp, char *mpk_filename, int quick)
+void mpk_to_file(surface_t *disp, char *mpk_filename, int quick)
 {
     u8 buff[64];
     u8 v = 0;

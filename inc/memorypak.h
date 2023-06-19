@@ -9,9 +9,9 @@
 //TODO: not sure if this is correct!!!
 extern char *cpak_save_path;
 
-int file_to_mpk(display_context_t disp, u8 *filename);
-void mpk_to_file(display_context_t disp, char *mpk_filename, int quick);
-void view_mpk_file(display_context_t disp, char *mpk_filename);
-void view_mpk(display_context_t disp);
+int file_to_mpk(surface_t *disp, u8 *filename);
+void mpk_to_file(surface_t *disp, char *mpk_filename, int quick);
+void view_mpk_file(surface_t *disp, char *mpk_filename);
+void view_mpk(surface_t *disp);
 
 #endif

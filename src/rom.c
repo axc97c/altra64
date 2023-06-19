@@ -17,7 +17,7 @@ void pif_boot()
 
 
 
-int is_valid_rom(unsigned char *buffer) {
+int is_valid_n64_rom(unsigned char *buffer) {
     /* Test if rom is a native .z64 image with header 0x80371240. [ABCD] */
     if((buffer[0]==0x80)&&(buffer[1]==0x37)&&(buffer[2]==0x12)&&(buffer[3]==0x40))
         return 0;

@@ -8,10 +8,10 @@
 
 extern int text_offset;
 
-void printText(char *msg, int x, int y, display_context_t dcon);
+void printText(char *msg, int x, int y, surface_t *dcon);
 
-void menu_about(display_context_t disp);
-void menu_controls(display_context_t disp);
-void menu_delete(display_context_t disp, bool isdir);
+void menu_about(surface_t *disp);
+void menu_controls(surface_t *disp);
+void menu_delete(surface_t *disp, bool isdir);
 
 #endif

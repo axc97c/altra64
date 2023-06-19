@@ -153,7 +153,7 @@
 //void romFill(...);
 void pif_boot();
 
-int is_valid_rom(unsigned char *buffer);
+int is_valid_n64_rom(unsigned char *buffer);
 void swap_header(unsigned char* header, int loadlength);
 
 uint8_t getCicType(uint8_t bios_cic);

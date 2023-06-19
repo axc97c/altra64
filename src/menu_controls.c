@@ -4,7 +4,7 @@
 #include "menu.h"
 #include "main.h"
 
-void menu_controls(display_context_t disp)
+void menu_controls(surface_t *disp)
 {
     printText("          - Controls -", 4, 4, disp);
     printText(" ", 4, -1, disp);

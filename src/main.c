@@ -110,7 +110,8 @@ extern void *__safe_buffer[];
 int firm_found = 0;
 char rom_config[10];
 
-display_context_t lockVideo(int wait);
+surface_t lockVideo(int wait);
+void unlockVideo(surface_t *dc);
 
 int select_mode = 0;
 int toplist_reload = 1;
@@ -921,7 +922,7 @@ void romInfoScreen(surface_t *disp, u8 *buff, int silent)
 
         f_close(&file);
 
-        int sw_type = is_valid_rom(headerdata);
+        int sw_type = is_valid_n64_rom(headerdata);
 
         if (sw_type != 0)
         {
@@ -1342,7 +1343,7 @@ void loadrom(surface_t *disp, char *buff, int fast)
 
         f_close(&file);
 
-        int sw_type = is_valid_rom(headerdata);
+        int sw_type = is_valid_n64_rom(headerdata);
 
         if (sw_type != 0)
         {
@@ -3015,16 +3016,22 @@ void drawSet3(surface_t *disp)
     graphics_draw_text(disp, 209, 100, "U");
 }
 
-display_context_t lockVideo(int wait)
+surface_t lockVideo(int wait)
 {
-    display_context_t dc;
+    surface_t *dc;
 
     if (wait)
         while (!(dc = display_lock()))
             ;
     else
         dc = display_lock();
-    return dc;
+    return *dc;
+}
+
+void unlockVideo(surface_t *dc)
+{
+    if (dc)
+        display_show(dc);
 }
 
 void drawSet4(surface_t *disp)
@@ -4419,13 +4426,13 @@ void handleInput(surface_t *disp, sprite_t *contr)
 //entry point
 int main(void) {
 
-    bool fast_boot = false;
-
-    //reserve memory
-    list = malloc(sizeof(direntry_t));
-
     //dfs init for the rom-attached virtual filesystem
     if (dfs_init(DFS_DEFAULT_LOCATION) == DFS_ESUCCESS) {
+
+        bool fast_boot = false;
+
+        //reserve memory
+        list = malloc(sizeof(direntry_t));
 
         // everdrive initial function
         ed64_configure();

@@ -6,7 +6,7 @@ int gCursorY;
 
 uint16_t text_offset = 0;
 
-void printText(char *msg, int x, int y, display_context_t dcon)
+void printText(char *msg, int x, int y, surface_t *dcon)
 {
     x = x + text_offset;
 

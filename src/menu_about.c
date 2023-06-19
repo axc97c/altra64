@@ -7,7 +7,7 @@
 #include "everdrive.h"
 
 
-void menu_about(display_context_t disp)
+void menu_about(surface_t *disp)
 {
     char version_str[32];
     char firmware_str[32];
