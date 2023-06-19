@@ -133,15 +133,15 @@ enum InputMap
 {
     none,
     file_manager,
-    mempak_menu,
+    cpak_menu,
     char_input,
     rom_loaded,
-    mpk_format,
-    mpk_restore,
+    cpak_format,
+    cpak_restore,
     rom_config_box,
     toplist,
-    mpk_choice,
-    mpk_quick_backup,
+    cpak_choice,
+    cpak_quick_backup,
     abort_screen,
     control_screen,
     delete_prompt,
@@ -2768,22 +2768,22 @@ void drawRomConfigBox(surface_t *disp, int line)
     switch (rom_config[2])
     {
     case 0:
-        printText("    Save: Off/Mempak", 9, -1, disp);
+        printText("    Save: Off/CPak", 9, -1, disp);
         break;
     case 1:
-        printText("    Save: Sram 32", 9, -1, disp);
+        printText("    Save: SRAM32", 9, -1, disp);
         break;
     case 2:
-        printText("    Save: Sram 128", 9, -1, disp);
+        printText("    Save: SRAM768", 9, -1, disp);
         break;
     case 3:
-        printText("    Save: Eeprom 4k", 9, -1, disp);
+        printText("    Save: EEPROM4k", 9, -1, disp);
         break;
     case 4:
-        printText("    Save: Eeprom 16k", 9, -1, disp);
+        printText("    Save: EEPROM16k", 9, -1, disp);
         break;
     case 5:
-        printText("    Save: Flashram", 9, -1, disp);
+        printText("    Save: FLASHRAM", 9, -1, disp);
         break;
     default:
         break;
@@ -2792,7 +2792,7 @@ void drawRomConfigBox(surface_t *disp, int line)
     switch (rom_config[3])
     {
     case 0:
-        printText("      Tv: Force off", 9, -1, disp);
+        printText("      Tv: DEFAULT", 9, -1, disp);
         break;
     case 1:
         printText("      Tv: NTSC", 9, -1, disp);
@@ -2810,10 +2810,10 @@ void drawRomConfigBox(surface_t *disp, int line)
     switch (rom_config[4])
     {
     case 0:
-        printText("   Cheat: off", 9, -1, disp);
+        printText("   Cheats: OFF", 9, -1, disp);
         break;
     case 1:
-        printText("   Cheat: on", 9, -1, disp);
+        printText("   Cheats: ON", 9, -1, disp);
         break;
     default:
         break;
@@ -3099,7 +3099,7 @@ void loadFile(surface_t *disp)
         display_dir(list, cursor, page, MAX_LIST, count, disp);
         display_show(disp);
         drawShortInfoBox(disp, " L=Restore  R=Backup", 2);
-        input_mapping = mpk_choice;
+        input_mapping = cpak_choice;
         sprintf(rom_filename, "%s", name_file);
         break;
     case 3:
@@ -3170,7 +3170,7 @@ void handleInput(surface_t *disp, sprite_t *contr)
                 }
             }
             break;
-        case mempak_menu:
+        case cpak_menu:
             break;
         case char_input:
             //chr input screen
@@ -3240,7 +3240,7 @@ void handleInput(surface_t *disp, sprite_t *contr)
                 }
             }
             break;
-        case mempak_menu:
+        case cpak_menu:
             break;
         case char_input:
             //chr input screen
@@ -3295,7 +3295,7 @@ void handleInput(surface_t *disp, sprite_t *contr)
                 display_show(disp);
             }
             break;
-        case mempak_menu:
+        case cpak_menu:
             break;
         case char_input:
             //chr input screen
@@ -3346,7 +3346,7 @@ void handleInput(surface_t *disp, sprite_t *contr)
             }
             break;
 
-        case mempak_menu:
+        case cpak_menu:
             break;
 
         case char_input:
@@ -3431,7 +3431,7 @@ void handleInput(surface_t *disp, sprite_t *contr)
             }
             break;
 
-        case mempak_menu:
+        case cpak_menu:
             break;
 
         case char_input:
@@ -3449,7 +3449,7 @@ void handleInput(surface_t *disp, sprite_t *contr)
 
                 display_show(disp);
 
-                printText("Mempak-Backup:", 9, 9, disp);
+                printText("CPak-Backup:", 9, 9, disp);
                 printText(" ", 9, -1, disp);
                 printText("search...", 9, -1, disp);
                 mpk_to_file(disp, input_text, 0);
@@ -3488,7 +3488,7 @@ void handleInput(surface_t *disp, sprite_t *contr)
         {
         case file_manager:
 
-            input_mapping = mempak_menu;
+            input_mapping = cpak_menu;
             if (sound_on)
                 playSound(2);
             while (!(disp = display_lock()));
@@ -3512,7 +3512,7 @@ void handleInput(surface_t *disp, sprite_t *contr)
             printText("  B: Abort", 9, -1, disp);
             break;
 
-        case mempak_menu:
+        case cpak_menu:
             break;
 
         case char_input:
@@ -3521,12 +3521,12 @@ void handleInput(surface_t *disp, sprite_t *contr)
             drawInputDel(disp);
             break;
 
-        case mpk_choice:
+        case cpak_choice:
 
             //c-up or A
             drawConfirmBox(disp);
             //confirm restore mpk
-            input_mapping = mpk_restore;
+            input_mapping = cpak_restore;
             break;
 
         default:
@@ -3540,7 +3540,7 @@ void handleInput(surface_t *disp, sprite_t *contr)
         case file_manager:
             break;
 
-        case mempak_menu:
+        case cpak_menu:
 
             //c-up or A
             while (!(disp = display_lock()));
@@ -3549,7 +3549,7 @@ void handleInput(surface_t *disp, sprite_t *contr)
                 display_dir(list, cursor, page, MAX_LIST, count, disp);
                 drawConfirmBox(disp);
                 //confirm format mpk
-                input_mapping = mpk_format;
+                input_mapping = cpak_format;
             break;
 
         case char_input:
@@ -3565,12 +3565,12 @@ void handleInput(surface_t *disp, sprite_t *contr)
                 drawInputAdd(disp, "V");
             break;
 
-        case mpk_choice:
+        case cpak_choice:
 
             //c-up or A
             drawConfirmBox(disp);
             //confirm quick-backup
-            input_mapping = mpk_quick_backup;
+            input_mapping = cpak_quick_backup;
             break;
 
         default:
@@ -3611,7 +3611,7 @@ void handleInput(surface_t *disp, sprite_t *contr)
             }
             break;
 
-        case mempak_menu:
+        case cpak_menu:
             break;
 
         case char_input:
@@ -3637,7 +3637,7 @@ void handleInput(surface_t *disp, sprite_t *contr)
             }
             break;
 
-        case mpk_format:
+        case cpak_format:
             // format mpk
             while (!(disp = display_lock()));
             new_scroll_pos(&cursor, &page, MAX_LIST, count);
@@ -3646,7 +3646,7 @@ void handleInput(surface_t *disp, sprite_t *contr)
             drawBoxNumber(disp, 2);
             display_show(disp);
 
-            printText("Mempak-Format:", 9, 9, disp);
+            printText("CPak-Format:", 9, 9, disp);
             printText(" ", 9, -1, disp);
 
             printText("formating...", 9, -1, disp);
@@ -3685,7 +3685,7 @@ void handleInput(surface_t *disp, sprite_t *contr)
             input_mapping = abort_screen;
             break;
 
-        case mpk_restore:
+        case cpak_restore:
             //restore mpk
             while (!(disp = display_lock()));
             new_scroll_pos(&cursor, &page, MAX_LIST, count);
@@ -3710,7 +3710,7 @@ void handleInput(surface_t *disp, sprite_t *contr)
             display_show(disp);
             break;
 
-        case mpk_quick_backup:
+        case cpak_quick_backup:
             //quick-backup
             while (!(disp = display_lock()));
             new_scroll_pos(&cursor, &page, MAX_LIST, count);
@@ -3792,7 +3792,7 @@ void handleInput(surface_t *disp, sprite_t *contr)
             }
             break;
 
-        case mempak_menu:
+        case cpak_menu:
             break;
 
         case char_input:
@@ -3839,7 +3839,7 @@ void handleInput(surface_t *disp, sprite_t *contr)
             input_mapping = toplist;
             break;
 
-        case mempak_menu:
+        case cpak_menu:
             break;
 
         case char_input:
@@ -3930,7 +3930,7 @@ void handleInput(surface_t *disp, sprite_t *contr)
             } //mapping and not dir
             break;
 
-        case mempak_menu:
+        case cpak_menu:
             break;
 
         case char_input:
@@ -3956,7 +3956,7 @@ void handleInput(surface_t *disp, sprite_t *contr)
             input_mapping = control_screen;
             break;
 
-            case mempak_menu:
+            case cpak_menu:
 
                         while (!(disp = display_lock()));
                         if (sound_on)
@@ -4042,7 +4042,7 @@ void handleInput(surface_t *disp, sprite_t *contr)
             }
             break; //mapping 1 end
         }
-        case mempak_menu:
+        case cpak_menu:
         {
             //open up charinput screen
             while (!(disp = display_lock()));
@@ -4255,7 +4255,7 @@ void handleInput(surface_t *disp, sprite_t *contr)
             } //not root
             break;
 
-        case mempak_menu:
+        case cpak_menu:
         case delete_prompt:
 
             while (!(disp = display_lock()));
