@@ -1855,15 +1855,6 @@ uint32_t translate_color(uint8_t *hexstring)
     return graphics_make_color(r, g, b, a);
 }
 
-//init fat filesystem after everdrive init and before sdcard access
-void initFilesystem(void)
-{
-    evd_ulockRegs();
-    wait_ms(10);
-
-    assertf(debug_init_sdfs("sd:/", -1), "Couldn't initialize SD card");
-
-}
 
 //prints the sdcard-filesystem content
 void readSDcard(surface_t *disp, char *directory)
@@ -4411,233 +4402,223 @@ void handleInput(surface_t *disp, sprite_t *contr)
 int main(void) {
 
     //dfs init for the rom-attached virtual filesystem
-    if (dfs_init(DFS_DEFAULT_LOCATION) == DFS_ESUCCESS) {
+    assertf(dfs_init(DFS_DEFAULT_LOCATION) == DFS_ESUCCESS,"Couldn't initialize ROM DFS");
 
-        bool fast_boot = false;
+    bool fast_boot = false;
 
-        //reserve memory
-        list = malloc(sizeof(direntry_t));
+    //reserve memory
+    list = malloc(sizeof(direntry_t));
 
-        // everdrive initial function
-        ed64_configure();
+    // everdrive initial function
+    ed64_configure();
 
-        //fast boot for backup-save data
-        int sj = evd_readReg(REG_CFG); // not sure if this is needed!
-        int save_job = evd_readReg(REG_SAV_CFG); //TODO: or the firmware is V3
+    //fast boot for backup-save data
+    int sj = evd_readReg(REG_CFG); // not sure if this is needed!
+    int save_job = evd_readReg(REG_SAV_CFG); //TODO: or the firmware is V3
 
-        if (save_job != 0) {
-            fast_boot = true;
-        }
+    if (save_job != 0) {
+        fast_boot = true;
+    }
 
-        rdp_init();
+    //filesystem on
+    // evd_ulockRegs();
+    // wait_ms(10);
+    assertf(debug_init_sdfs("sd:/", -1), "Couldn't initialize SD card");
 
-        //not gamepads more or less the n64 hardware-controllers
-        controller_init();
+    readConfigFile();
+    //n64 initialization
 
-        //filesystem on
-        initFilesystem();
+    // //sd card speed settings from config
+    // if (sd_speed == 2) {
+    //     bi_speed50();
+    // }
+    // else {
+    //     bi_speed25();
+    // }
 
-        readConfigFile();
-        //n64 initialization
+    /*
+        * TV Mode from Config and libDragon differ:
+        * 
+        * Config | libDragon | Mode
+        * -------|-----------|-------
+        * 0      | None      | Auto
+        * 1      | 1         | NTSC
+        * 2      | 0         | PAL
+        * 3      | 2         | M-PAL
+        */
+    switch (tv_mode) {
+        case 1:
+            *(vu32 *)0x80000300 = 1U; // NTSC
+            break;
+        case 2:
+            *(vu32 *)0x80000300 = 0U; // PAL
+            break;
+        case 3:
+            *(vu32 *)0x80000300 = 2U; // M-PAL
+            break;
+        default:
+            // Do nothing. Required to make sure no mode other than 0..2 is used.
+            // Only there for defensive programming.
+            break;
+    }
 
-        //sd card speed settings from config
-        if (sd_speed == 2) {
-            bi_speed50();
-        }
-        else {
-            bi_speed25();
-        }
+    display_init(RESOLUTION_320x240, DEPTH_32_BPP, 3, GAMMA_NONE, ANTIALIAS_RESAMPLE);
+    rdp_init();
+    controller_init();
+    timer_init();
 
-        /*
-         * TV Mode from Config and libDragon differ:
-         * 
-         * Config | libDragon | Mode
-         * -------|-----------|-------
-         * 0      | None      | Auto
-         * 1      | 1         | NTSC
-         * 2      | 0         | PAL
-         * 3      | 2         | M-PAL
-         */
-        switch (tv_mode) {
-            case 1:
-                *(vu32 *)0x80000300 = 1U; // NTSC
-                break;
-            case 2:
-                *(vu32 *)0x80000300 = 0U; // PAL
-                break;
-            case 3:
-                *(vu32 *)0x80000300 = 2U; // M-PAL
-                break;
-            default:
-                // Do nothing. Required to make sure no mode other than 0..2 is used.
-                // Only there for defensive programming.
-                break;
-        }
 
-        //init_interrupts();
+    if (sound_on) {
+        //load soundsystem
+        audio_init(44100, 8);
+        sndInit();
+    }
+
+    //bg buffer
+    static surface_t *disp;
+
+    //Grab a render buffer
+    while (!(disp = display_lock()));
+
+    //backgrounds from ramfs/libdragonfs
+
+    if (!fast_boot) {
+
+        splashscreen = read_sprite("rom:/sprites/splash.sprite");
+        graphics_draw_sprite(disp, 0, 0, splashscreen); //start-picture
+        display_show(disp);
 
         if (sound_on) {
-            //load soundsystem
-            audio_init(44100, 8);
-            sndInit();
-        }
-
-        //timer_init(); no use of timers yet...
-
-        //background
-        display_init(RESOLUTION_320x240, DEPTH_32_BPP, 3, GAMMA_NONE, ANTIALIAS_RESAMPLE);
-
-        //bg buffer
-        static surface_t *disp;
-
-        //Grab a render buffer
-        while (!(disp = display_lock()));
-
-        //backgrounds from ramfs/libdragonfs
-
-        if (!fast_boot) {
-
-            splashscreen = read_sprite("rom:/sprites/splash.sprite");
-            graphics_draw_sprite(disp, 0, 0, splashscreen); //start-picture
-            display_show(disp);
-
-            if (sound_on) {
-                playSound(1);
-                for (int s = 0; s < 200; s++) //todo: this blocks for 2 seconds (splashscreen)! is there a better way before the main loop starts!
-                {
-                    sndUpdate();
-                    wait_ms(10);
-                }
+            playSound(1);
+            for (int s = 0; s < 200; s++) //todo: this blocks for 2 seconds (splashscreen)! is there a better way before the main loop starts!
+            {
+                sndUpdate();
+                wait_ms(10);
             }
-            else {
-                wait_ms(2000);
-            }
-        }
-
-        char background_path[64];
-        sprintf(background_path, "/%s/wallpaper/%s", ED64_FIRMWARE_PATH, background_image);
-
-        FRESULT fr;
-        FILINFO fno;
-
-        fr = f_stat(background_path, &fno);
-
-        if (fr == FR_OK) {
-            background = loadPng(background_path);
         }
         else {
-             background = read_sprite("rom:/sprites/background.sprite");
-        }
-
-        //todo: if bgm is enabled, we should start it...
-        if (sound_on && bgm_on) {
-            sndPlayBGM("rom:/sounds/bgm21.it");
-        }
-
-        // !!!!!!! FIXME !!!!!!!
-        // We need to check if the strings are not null!
-        // border_color_1 = translate_color(border_color_1_s);
-        // border_color_2 = translate_color(border_color_2_s);
-        // box_color = translate_color(box_color_s);
-        // selection_color = translate_color(selection_color_s);
-        // selection_font_color = translate_color(selection_font_color_s);
-        // list_font_color = translate_color(list_font_color_s);
-        // list_dir_font_color = translate_color(list_dir_font_color_s);
-        // !!!!!!! FINISH FIXME !!!!!!!
-
-        while (!(disp = display_lock()));
-
-        drawBg(disp);           //new
-        drawBoxNumber(disp, 1); //new
-
-        // !!!!!!! FIXME !!!!!!!
-        // //uint32_t *buffer = (uint32_t *)__get_buffer(disp); //fg disp = 2
-
-        //display_show(disp); //new
-        // !!!!!!! FINISH FIXME !!!!!!!
-
-        backupSaveData(disp);
-
-        while (!(disp = display_lock()));
-
-        sprintf(pwd, "%s", "/");
-        readSDcard(disp, "/");
-
-        display_show(disp);
-        //chr input coord
-        x = 30;
-        y = 30;
-
-        position = 0;
-        set = 1;
-        sprintf(input_text, "");
-
-        //sprite for chr input
-        int fp = dfs_open("/sprites/n64controller.sprite");
-        sprite_t *contr = malloc(dfs_size(fp));
-        dfs_read(contr, 1, dfs_size(fp), fp);
-        dfs_close(fp);
-
-        //system main-loop with controller inputs-scan
-        for ( ;; )
-        {
-            if (sound_on) {
-                sndUpdate();
-            }
-
-            handleInput(disp, contr);
-
-            if (input_mapping == file_manager) {
-                wait_ms(60);
-            }
-
-            if (input_mapping == char_input) {
-
-                while (!(disp = display_lock()));
-
-                graphics_draw_sprite(disp, 0, 0, contr);
-
-                /* Set the text output color */
-                graphics_set_color(0x0, 0xFFFFFFFF);
-
-                chr_forecolor = graphics_make_color(0xFF, 0x14, 0x94, 0xFF); //pink
-                graphics_set_color(chr_forecolor, chr_backcolor);
-
-                graphics_draw_text(disp, 85, 55, "SETS");
-                graphics_draw_text(disp, 94, 70, "1");  //u
-                graphics_draw_text(disp, 104, 82, "2"); //r
-                graphics_draw_text(disp, 94, 93, "3");  //d
-                graphics_draw_text(disp, 82, 82, "4");  //l
-
-                graphics_draw_text(disp, 208, 206, "press START");
-
-                if (set == 1) {
-                    drawSet1(disp);
-                }
-                if (set == 2) {
-                    drawSet2(disp);
-                }
-                if (set == 3) {
-                    drawSet3(disp);
-                }
-                if (set == 4) {
-                    drawSet4(disp);
-                }
-
-                drawTextInput(disp, input_text);
-
-                /* Force backbuffer flip */
-                display_show(disp);
-            } //mapping 2 chr input drawings
-
-            //wait_ms(10);
+            wait_ms(2000);
         }
     }
-    else
+
+    char background_path[64];
+    sprintf(background_path, "/%s/wallpaper/%s", ED64_FIRMWARE_PATH, background_image);
+
+    FRESULT fr;
+    FILINFO fno;
+
+    fr = f_stat(background_path, &fno);
+
+    if (fr == FR_OK) {
+        background = loadPng(background_path);
+    }
+    else {
+            background = read_sprite("rom:/sprites/background.sprite");
+    }
+
+    //todo: if bgm is enabled, we should start it...
+    if (sound_on && bgm_on) {
+        sndPlayBGM("rom:/sounds/bgm21.it");
+    }
+
+    // !!!!!!! FIXME !!!!!!!
+    // We need to check if the strings are not null!
+    // border_color_1 = translate_color(border_color_1_s);
+    // border_color_2 = translate_color(border_color_2_s);
+    // box_color = translate_color(box_color_s);
+    // selection_color = translate_color(selection_color_s);
+    // selection_font_color = translate_color(selection_font_color_s);
+    // list_font_color = translate_color(list_font_color_s);
+    // list_dir_font_color = translate_color(list_dir_font_color_s);
+    // !!!!!!! FINISH FIXME !!!!!!!
+
+    while (!(disp = display_lock()));
+
+    drawBg(disp);           //new
+    drawBoxNumber(disp, 1); //new
+
+    // !!!!!!! FIXME !!!!!!!
+    // //uint32_t *buffer = (uint32_t *)__get_buffer(disp); //fg disp = 2
+
+    //display_show(disp); //new
+    // !!!!!!! FINISH FIXME !!!!!!!
+
+    backupSaveData(disp);
+
+    while (!(disp = display_lock()));
+
+    sprintf(pwd, "%s", "/");
+    readSDcard(disp, "/");
+
+    display_show(disp);
+    //chr input coord
+    x = 30;
+    y = 30;
+
+    position = 0;
+    set = 1;
+    sprintf(input_text, "");
+
+    //sprite for chr input
+    int fp = dfs_open("/sprites/n64controller.sprite");
+    sprite_t *contr = malloc(dfs_size(fp));
+    dfs_read(contr, 1, dfs_size(fp), fp);
+    dfs_close(fp);
+
+    //system main-loop with controller inputs-scan
+    for ( ;; )
     {
-        printf("DFS Filesystem failed to start!\n");
-        for ( ;; ) {
-            ; //never leave!
+        if (sound_on) {
+            sndUpdate();
         }
+
+        handleInput(disp, contr);
+
+        if (input_mapping == file_manager) {
+            wait_ms(60);
+        }
+
+        if (input_mapping == char_input) {
+
+            while (!(disp = display_lock()));
+
+            graphics_draw_sprite(disp, 0, 0, contr);
+
+            /* Set the text output color */
+            graphics_set_color(0x0, 0xFFFFFFFF);
+
+            chr_forecolor = graphics_make_color(0xFF, 0x14, 0x94, 0xFF); //pink
+            graphics_set_color(chr_forecolor, chr_backcolor);
+
+            graphics_draw_text(disp, 85, 55, "SETS");
+            graphics_draw_text(disp, 94, 70, "1");  //u
+            graphics_draw_text(disp, 104, 82, "2"); //r
+            graphics_draw_text(disp, 94, 93, "3");  //d
+            graphics_draw_text(disp, 82, 82, "4");  //l
+
+            graphics_draw_text(disp, 208, 206, "press START");
+
+            if (set == 1) {
+                drawSet1(disp);
+            }
+            if (set == 2) {
+                drawSet2(disp);
+            }
+            if (set == 3) {
+                drawSet3(disp);
+            }
+            if (set == 4) {
+                drawSet4(disp);
+            }
+
+            drawTextInput(disp, input_text);
+
+            /* Force backbuffer flip */
+            display_show(disp);
+        } //mapping 2 chr input drawings
+
+        //wait_ms(10);
     }
+
+    return 0;
 }
