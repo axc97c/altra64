@@ -16,9 +16,9 @@
 #include "cic.h"
 
 
-extern short int gCheats;               /* 0 = off, 1 = select, 2 = all */
-extern short int force_tv;
-extern short int boot_country;
+extern short gsCheats;               /* 0 = off, 1 = select, 2 = all */
+extern short force_tv;
+extern short boot_country;
 
 // static uint8_t __attribute__((aligned(16))) dmaBuf[128*1024];
 // static volatile struct _PI_regs_s * const _PI_regs = (struct _PI_regs_s *)0xa4600000;
@@ -445,15 +445,15 @@ void simulate_boot(uint32_t cic_chip, uint8_t gBootCic, uint32_t *cheat_lists[2]
         TV_TYPE = MIN((~force_tv - 1) & 3, 2);
     }
 
-    if (gCheats) {
+    if (gsCheats) {
         // Copy patcher into a memory location where it will not be overwritten
         void *patcher = (void*)0x80700000; // Temporary patcher location
-        u32 patcher_length = &&patcher_end - &&patcher_start;
+        uint32_t patcher_length = &&patcher_end - &&patcher_start;
         memcpy(patcher, &&patcher_start, patcher_length);
 
         // Copy code lists into memory, behind the patcher
-        u32 *p = patcher + patcher_length;
-        *(u32**)0xA06FFFFC = p; // Save temporary code list location
+        uint32_t *p = patcher + patcher_length;
+        *(vu32**)0xA06FFFFC = p; // Save temporary code list location
         for (int i = 0; i < 2; i++) {
             int j = -2;
             do {
@@ -577,7 +577,7 @@ void simulate_boot(uint32_t cic_chip, uint8_t gBootCic, uint32_t *cheat_lists[2]
 
         :                               // outputs
         : "r" (cic_chip),               // inputs
-          "r" (gCheats)
+          "r" (gsCheats)
         : "$4", "$5", "$6", "$8",       // clobber
           "$11", "$19", "$20", "$21",
           "$22", "$23", "memory"

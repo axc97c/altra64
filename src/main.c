@@ -126,7 +126,7 @@ int cursor_lastline = 0;
 uint16_t cursor_history[32];
 uint16_t cursor_history_pos = 0;
 
-bool empty = false;
+bool dir_empty = false;
 
 //start with filebrowser menu key settings
 enum InputMap
@@ -175,9 +175,9 @@ bool gbload = false;
 
 int cheats_on = 0;
 int checksum_fix_on = 0;
-short int gCheats = 0; /* 0 = off, 1 = select, 2 = all */
-short int force_tv = 0;
-short int boot_country = 0;
+short gsCheats = 0; /* 0 = off, 1 = select, 2 = all */
+short force_tv = 0;
+short boot_country = 0;
 
 
 //background sprites
@@ -221,7 +221,7 @@ char *background_image;
 int list_pos_backup[3];
 char list_pwd_backup[256];
 
-char dirz[512] = "rom:/";
+char dirz[512] = "rom://";
 
 int count = 0;
 int page = 0;
@@ -406,7 +406,7 @@ void new_scroll_pos(int *cursor, int *page, int max, int count)
     /* Nothing here, should be good! */
 }
 
-void display_dir(direntry_t *list, int cursor, int page, int max, int count, surface_t *disp)
+void display_dir(direntry_t *list, uint16_t cursor, uint16_t page, uint16_t max, uint16_t count, surface_t *disp)
 {
     //system color
     uint32_t forecolor = 0;
@@ -417,18 +417,18 @@ void display_dir(direntry_t *list, int cursor, int page, int max, int count, sur
 
     graphics_set_color(list_font_color, backcolor);
 
-    u8 c_pos[MAX_LIST + 1];
-    int c_pos_counter = 0;
+    uint16_t c_pos[MAX_LIST + 1];
+    uint16_t c_pos_counter = 0;
 
     c_pos[c_pos_counter++] = 0;
 
-    u8 c_dirname[64];
+    char c_dirname[64];
 
     if (page_display)
     {
 
-        u8 pi = page / 20;
-        u8 ci = 0;
+        uint16_t pi = page / 20;
+        uint16_t ci = 0;
 
         if (count % 20 == 0)
             ci = (count - 1) / 20;
@@ -466,11 +466,11 @@ void display_dir(direntry_t *list, int cursor, int page, int max, int count, sur
     {
         printText("dir empty...", 3, 6, disp);
         sprintf(sel_str, "dir empty...");
-        empty = true;
+        dir_empty = true;
     }
     else
     {
-        empty = false;
+        dir_empty = false;
     }
 
     //last page anti ghosting entries
@@ -1113,7 +1113,7 @@ void loadgbrom(surface_t *disp, TCHAR *rom_path)
             boot_save = 5; //flash
             force_tv = 0;  //no force
             cheats_on = false; //cheats off
-            checksum_fix_on = 0;
+            checksum_fix_on = false;
 
             bootRom(disp, 1);
         }
@@ -1182,7 +1182,7 @@ void loadggrom(surface_t *disp, TCHAR *rom_path) //TODO: this could be merged wi
                 boot_save = 0; //save off/cpak
                 force_tv = 0;  //no force
                 cheats_on = false; //cheats off
-                checksum_fix_on = 0;
+                checksum_fix_on = false;
 
                 checksum_sdram();
                 bootRom(disp, 1);
@@ -1252,7 +1252,7 @@ void loadmsx2rom(surface_t *disp, TCHAR *rom_path)
                 boot_save = 0; //save off/cpak
                 force_tv = 0;  //no force
                 cheats_on = false; //cheats off
-                checksum_fix_on = 0;
+                checksum_fix_on = false;
 
                 checksum_sdram();
                 bootRom(disp, 1);
@@ -1305,7 +1305,7 @@ void loadnesrom(surface_t *disp, TCHAR *rom_path)
             boot_save = 2; //SRAM
             force_tv = 0;  //no force
             cheats_on = false; //cheats off
-            checksum_fix_on = 0;
+            checksum_fix_on = false;
 
             bootRom(disp, 1);
         }
@@ -1860,72 +1860,17 @@ uint32_t translate_color(uint8_t *hexstring)
 
 //prints the sdcard-filesystem content
 void readSDcard(surface_t *disp, char *directory)
-{ //TODO: readd coloured list? use a hash table...
-    // FatRecord *frec;
-    // u8 cresp = 0;
-
-    // //load the directory-entry
-    // cresp = fatLoadDirByName("/"ED64_FIRMWARE_PATH"/CFG");
-
-    // int dsize = dir->size;
-    // char colorlist[dsize][256];
-
-    // if (enable_colored_list)
-    // {
-
-    //     for (int i = 0; i < dir->size; i++)
-    //     {
-    //         frec = dir->rec[i];
-    //         u8 rom_cfg_file[128];
-
-    //         //set rom_cfg
-    //         sprintf(rom_cfg_file, "/%s/CFG/%s", ED64_FIRMWARE_PATH, frec->name);
-
-    //         static uint8_t cfg_file_data[512] = {0};
-
-    //         FRESULT result;
-    //         FIL file;
-    //         UINT bytesread;
-    //         result = f_open(&file, rom_cfg_file, FA_READ);
-
-    //         if (result == FR_OK)
-    //         {
-    //             int fsize = f_size(&file);
-
-    //             result =
-    //             f_read (
-    //                 &file,        /* [IN] File object */
-    //                 &cfg_file_data,  /* [OUT] Buffer to store read data */
-    //                 fsize,         /* [IN] Number of bytes to read */
-    //                 &bytesread    /* [OUT] Number of bytes read */
-    //             );
-
-    //             f_close(&file);
-
-    //             colorlist[i][0] = (char)cfg_file_data[5];     //row i column 0 = colour
-    //             strcpy(colorlist[i] + 1, cfg_file_data + 32); //row i column 1+ = fullpath
-
-    //         }
-    //     }
-    // }
-
-    // u8 buff[32];
-
-    // //some trash buffer
-    // FatRecord *rec;
-    // u8 resp = 0;
-
-    count = 1;
-    //dir_t buf;
-
-    //clear screen and print the directory name
-    clearScreen(disp);
+{
+    // //clear screen and print the directory name
+    // clearScreen(disp);
 
 
     FRESULT res;
     DIR dir;
     UINT i;
     static FILINFO fno;
+    
+    count = 1;
 
     res = f_opendir(&dir, directory);                       /* Open the directory */
     if (res == FR_OK) {
@@ -1942,27 +1887,6 @@ void readSDcard(surface_t *disp, char *directory)
                 }
                 strcpy(list[count - 1].filename, fno.fname);
                 list[count - 1].color = 0;
-
-                // if (enable_colored_list)
-                // {
-                //     for (int c = 0; c < dsize; c++)
-                //     {
-
-                //         u8 short_name[256];
-
-                //         sprintf(short_name, "%s", colorlist[c] + 1);
-
-                //         u8 *pch_s; // point-offset
-                //         pch_s = strrchr(short_name, '/');
-
-                //         if (strcmp(list[count - 1].filename, pch_s + 1) == 0)
-                //         {
-
-                //             list[count - 1].color = colorlist[c][0];
-                //         }
-                //     }
-                //     //new color test end
-                // }
 
                 count++;
                 list = realloc(list, sizeof(direntry_t) * count);
@@ -2005,14 +1929,14 @@ int readCheatFile(TCHAR *filename, uint32_t *cheat_lists[2])
     yaml_event_t event;
 
     // State for YAML parser
-    int is_code = 0;
-    int code_on = 1;
+    uint8_t is_code = 0;
+    uint8_t code_on = 1;
     int done = 0;
     uint32_t *list1;
     uint32_t *list2;
     char *next;
 
-    int repeater = 0;
+    uint8_t repeater = 0;
     uint32_t address;
     uint32_t value;
 
@@ -2252,7 +2176,7 @@ void bootRom(surface_t *disp, int silent)
         uint32_t *cheat_lists[2] = {NULL, NULL};
         if (cheats_on)
         {
-            gCheats = 1;
+            gsCheats = 1;
             printText("try to load cheat-file...", 3, -1, disp);
 
             char cheat_filename[64];
@@ -2267,12 +2191,12 @@ void bootRom(surface_t *disp, int silent)
             {
                 printText("cheats not found...", 3, -1, disp);
                 wait_ms(2000);
-                gCheats = 0;
+                gsCheats = 0;
             }
         }
         else
         {
-            gCheats = 0;
+            gsCheats = 0;
         }
 
         disable_interrupts();
@@ -3501,7 +3425,7 @@ void handleInput(surface_t *disp, sprite_t *contr)
                     drawShortInfoBox(disp, "    rom not found", 0);
                 }
             }
-            else if (list[cursor].type != DT_DIR && empty == false)
+            else if (list[cursor].type != DT_DIR && dir_empty == false)
             {
                 loadFile(disp);
             }
@@ -3659,7 +3583,7 @@ void handleInput(surface_t *disp, sprite_t *contr)
         {
         case file_manager:
 
-            if (list[cursor].type != DT_DIR && empty == false)
+            if (list[cursor].type != DT_DIR && dir_empty == false)
             {
                 while (!(disp = display_lock()));
                 new_scroll_pos(&cursor, &page, MAX_LIST, count);
@@ -4076,7 +4000,7 @@ void handleInput(surface_t *disp, sprite_t *contr)
         {
             while (!(disp = display_lock()));
 
-            if (list[cursor].type == DT_DIR && empty == false)
+            if (list[cursor].type == DT_DIR && dir_empty == false)
             {
                 char name_dir[256];
 
@@ -4112,7 +4036,7 @@ void handleInput(surface_t *disp, sprite_t *contr)
                 readSDcard(disp, name_dir);
                 display_show(disp);
             } //mapping 1 and dir
-            else if (list[cursor].type != DT_DIR && empty == false)
+            else if (list[cursor].type != DT_DIR && dir_empty == false)
             { //open
                 loadFile(disp);
             }
@@ -4204,16 +4128,16 @@ void handleInput(surface_t *disp, sprite_t *contr)
         }
         case toplist:
         {
-            //run from toplist
-            u8 *pch_s;
-            pch_s = strrchr(toplist15[toplist_cursor - 1] + 1, '/');
+            // //run from toplist
+            // char *pch_s;
+            // pch_s = strrchr(toplist15[toplist_cursor - 1] + 1, '/');
 
-            readRomConfig(disp, pch_s + 1, toplist15[toplist_cursor - 1] + 1);
+            // readRomConfig(disp, pch_s + 1, toplist15[toplist_cursor - 1] + 1);
 
-            loadrom(disp, toplist15[toplist_cursor - 1] + 1, 1);
+            // loadrom(disp, toplist15[toplist_cursor - 1] + 1, 1);
 
-            //rom loaded mapping
-            input_mapping = rom_loaded;
+            // //rom loaded mapping
+            // input_mapping = rom_loaded;
             break;
         }
         case abort_screen:
@@ -4363,27 +4287,27 @@ void handleInput(surface_t *disp, sprite_t *contr)
 
         case toplist:
 
-            //leave toplist
-            while (!(disp = display_lock()));
+            // //leave toplist
+            // while (!(disp = display_lock()));
 
-            readSDcard(disp, list_pwd_backup);
+            // readSDcard(disp, list_pwd_backup);
 
-            if (scroll_behaviour == 0)
-            {
-                cursor = list_pos_backup[0];
-                page = list_pos_backup[1];
-            }
-            else
-            {
-                cursor_line = 0;
-            }
+            // if (scroll_behaviour == 0)
+            // {
+            //     cursor = list_pos_backup[0];
+            //     page = list_pos_backup[1];
+            // }
+            // else
+            // {
+            //     cursor_line = 0;
+            // }
 
-            clearScreen(disp); //part clear?
-            display_dir(list, cursor, page, MAX_LIST, count, disp);
+            // clearScreen(disp); //part clear?
+            // display_dir(list, cursor, page, MAX_LIST, count, disp);
 
-            display_show(disp);
+            // display_show(disp);
 
-            input_mapping = file_manager;
+            // input_mapping = file_manager;
             break;
 
         default:
