@@ -17,7 +17,7 @@ void pif_boot()
 
 
 
-int is_valid_n64_rom(unsigned char *buffer) {
+int rom_is_valid(uint8_t *buffer) {
     /* Test if rom is a native .z64 image with header 0x80371240. [ABCD] */
     if((buffer[0]==0x80)&&(buffer[1]==0x37)&&(buffer[2]==0x12)&&(buffer[3]==0x40))
         return 0;
@@ -31,8 +31,8 @@ int is_valid_n64_rom(unsigned char *buffer) {
         return 0;
 }
 
-void swap_header(unsigned char* header, int loadlength) {
-    unsigned char temp;
+void rom_swap_header(uint8_t *header, int loadlength) {
+    uint8_t temp;
     int i;
 
     /* Btyeswap if .v64 image. */
@@ -56,7 +56,7 @@ void swap_header(unsigned char* header, int loadlength) {
     }
 }
 
-uint8_t getCicType(uint8_t bios_cic) {
+uint8_t rom_get_cic_type(uint8_t bios_cic) {
     uint8_t cic_buff[2048];
     volatile uint8_t cic_chip;
     volatile uint32_t val;

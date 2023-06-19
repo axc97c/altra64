@@ -148,14 +148,11 @@
 #define FRAM_STATUS_REG	0xA8000000
 #define FRAM_COMMAND_REG 0xA8010000
 
-
-
-//void romFill(...);
 void pif_boot();
 
-int is_valid_n64_rom(unsigned char *buffer);
-void swap_header(unsigned char* header, int loadlength);
+int rom_is_valid(uint8_t *buffer);
+void rom_swap_header(uint8_t *header, int loadlength);
 
-uint8_t getCicType(uint8_t bios_cic);
+uint8_t rom_get_cic_type(uint8_t bios_cic);
 
 #endif

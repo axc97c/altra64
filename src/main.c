@@ -23,6 +23,8 @@
 //filesystem
 #include "sd.h"
 #include <fatfs/ff.h>
+//#include <sys/stat.h>
+//#include <unistd.h>
 
 //utils
 #include "utils.h"
@@ -69,7 +71,7 @@ typedef struct
 typedef struct
 {
     int version;
-    const char *name;
+    char *name;
     char *background_image;
     char *border_color_1;
     char *border_color_2;
@@ -80,22 +82,22 @@ typedef struct
     char *selection_font_color;
     char *cpak_save_path;
     char *rom_save_path;
-    int sound_on;
-    int bgm_on;
+    uint8_t sound_on;
+    uint8_t bgm_on;
     int page_display;
-    int tv_mode;
-    int quick_boot;
-    int enable_colored_list;
+    uint8_t tv_mode;
+    uint8_t quick_boot;
+    uint8_t enable_colored_list;
     int ext_type;
     int cd_behaviour;
     int scroll_behaviour;
     int text_offset;
-    int hide_sysfolder;
-    int sd_speed;
+    uint8_t hide_sysfolder;
+    uint8_t sd_speed;
 
 } configuration_t;
 
-volatile uint32_t *romaddr_ptr = (vu32 *)ROM_ADDR;
+vu32 *romaddr_ptr = (vu32 *)ROM_ADDR;
 unsigned int gBootCic = CIC_6102;
 
 static void *bg_buffer;
@@ -111,7 +113,7 @@ int firm_found = 0;
 char rom_config[10];
 
 int select_mode = 0;
-int toplist_reload = 1;
+bool toplist_reload = true;
 int toplist_cursor = 0;
 char toplist15[15][256];
 
@@ -124,7 +126,7 @@ int cursor_lastline = 0;
 uint16_t cursor_history[32];
 uint16_t cursor_history_pos = 0;
 
-u8 empty = 0;
+bool empty = false;
 
 //start with filebrowser menu key settings
 enum InputMap
@@ -152,24 +154,24 @@ enum InputMap input_mapping = file_manager;
 //char input vars
 int x, y, position, set;
 
-unsigned char input_text[32];
+char input_text[32];
 uint32_t chr_forecolor;
 uint32_t chr_backcolor;
 
 //save type still set - save to do after reboot
-int save_after_reboot = 0;
+bool save_after_reboot = false;
 
 //cart id from the rom header
-unsigned char cartID[4];
+uint8_t cartID[4];
 char curr_dirname[64];
 char pwd[64];
 TCHAR rom_filename[256];
 
 uint32_t rom_buff[128]; //rom buffer
-u8 *rom_buff8;     //rom buffer
+uint8_t *rom_buff8;     //rom buffer
 
-u8 *firmware;
-u8 gbload = 0;
+uint8_t *firmware;
+bool gbload = false;
 
 int cheats_on = 0;
 int checksum_fix_on = 0;
@@ -202,17 +204,17 @@ char *list_dir_font_color_s;
 
 char *rom_save_path;
 
-u8 sound_on = 0;
-u8 bgm_on = 0;
-u8 page_display = 0;
-u8 tv_mode = 0; // 1=ntsc 2=pal 3=mpal 0=default automatic
-u8 quick_boot = 0;
-u8 enable_colored_list = 0;
-u8 cd_behaviour = 0;     //0=first entry 1=last entry
-u8 scroll_behaviour = 0; //1=classic 0=new page-system
-u8 ext_type = 0;         //0=classic 1=org os
-u8 sd_speed = 1;         // 1=25Mhz 2=50Mhz
-u8 hide_sysfolder = 0;
+uint8_t sound_on = false;
+uint8_t bgm_on = false;
+uint8_t page_display = 0;
+uint8_t tv_mode = 0; // 1=ntsc 2=pal 3=mpal 0=default automatic
+uint8_t quick_boot = 0;
+uint8_t enable_colored_list = false;
+uint8_t cd_behaviour = 0;     //0=first entry 1=last entry
+uint8_t scroll_behaviour = 0; //1=classic 0=new page-system
+uint8_t ext_type = 0;         //0=classic 1=org os
+uint8_t sd_speed = 1;         // 1=25Mhz 2=50Mhz
+uint8_t hide_sysfolder = false;
 char *background_image;
 
 //toplist helper
@@ -464,11 +466,11 @@ void display_dir(direntry_t *list, int cursor, int page, int max, int count, sur
     {
         printText("dir empty...", 3, 6, disp);
         sprintf(sel_str, "dir empty...");
-        empty = 1;
+        empty = true;
     }
     else
     {
-        empty = 0;
+        empty = false;
     }
 
     //last page anti ghosting entries
@@ -898,7 +900,7 @@ void romInfoScreen(surface_t *disp, u8 *buff, int silent)
     TCHAR filename[64];
     sprintf(filename, "%s", buff);
 
-    int swapped = 0;
+    bool swapped = false;
 
     FRESULT result;
 
@@ -923,12 +925,12 @@ void romInfoScreen(surface_t *disp, u8 *buff, int silent)
 
         f_close(&file);
 
-        int sw_type = is_valid_n64_rom(headerdata);
+        int sw_type = rom_is_valid(headerdata);
 
         if (sw_type != 0)
         {
-            swapped = 1;
-            swap_header(headerdata, 512);
+            swapped = true;
+            rom_swap_header(headerdata, 512);
         }
 
         if (silent != 1)
@@ -954,7 +956,7 @@ void romInfoScreen(surface_t *disp, u8 *buff, int silent)
 
 
             //unique cart id for gametype
-            unsigned char cartID_str[12];
+            char cartID_str[12];
             sprintf(cartID_str, "ID: %c%c%c%c", headerdata[0x3B], headerdata[0x3C], headerdata[0x3D], headerdata[0x3E]);
             printText(cartID_str, 11, -1, disp);
         }
@@ -963,7 +965,7 @@ void romInfoScreen(surface_t *disp, u8 *buff, int silent)
 
         cic = get_cic(&headerdata[0x40]);
 
-        unsigned char cartID_short[4];
+        uint8_t cartID_short[4];
         sprintf(cartID_short, "%c%c\0", headerdata[0x3C], headerdata[0x3D]);
 
         if (get_cic_save(cartID_short, &cic, &save))
@@ -1110,7 +1112,7 @@ void loadgbrom(surface_t *disp, TCHAR *rom_path)
             boot_cic = CIC_6102;
             boot_save = 5; //flash
             force_tv = 0;  //no force
-            cheats_on = 0; //cheats off
+            cheats_on = false; //cheats off
             checksum_fix_on = 0;
 
             bootRom(disp, 1);
@@ -1179,7 +1181,7 @@ void loadggrom(surface_t *disp, TCHAR *rom_path) //TODO: this could be merged wi
                 boot_cic = CIC_6102;
                 boot_save = 0; //save off/cpak
                 force_tv = 0;  //no force
-                cheats_on = 0; //cheats off
+                cheats_on = false; //cheats off
                 checksum_fix_on = 0;
 
                 checksum_sdram();
@@ -1249,7 +1251,7 @@ void loadmsx2rom(surface_t *disp, TCHAR *rom_path)
                 boot_cic = CIC_6102;
                 boot_save = 0; //save off/cpak
                 force_tv = 0;  //no force
-                cheats_on = 0; //cheats off
+                cheats_on = false; //cheats off
                 checksum_fix_on = 0;
 
                 checksum_sdram();
@@ -1302,7 +1304,7 @@ void loadnesrom(surface_t *disp, TCHAR *rom_path)
             boot_cic = CIC_6102;
             boot_save = 2; //SRAM
             force_tv = 0;  //no force
-            cheats_on = 0; //cheats off
+            cheats_on = false; //cheats off
             checksum_fix_on = 0;
 
             bootRom(disp, 1);
@@ -1328,7 +1330,7 @@ void loadrom(surface_t *disp, char *buff, int fast)
 
     if (result == FR_OK)
     {
-        int swapped = 0;
+        bool swapped = false;
         int headerfsize = 512; //rom-headersize 4096 but the bootcode is not needed
         unsigned char headerdata[headerfsize]; //1*512
         int fsize = f_size(&file);
@@ -1344,12 +1346,12 @@ void loadrom(surface_t *disp, char *buff, int fast)
 
         f_close(&file);
 
-        int sw_type = is_valid_n64_rom(headerdata);
+        int sw_type = rom_is_valid(headerdata);
 
         if (sw_type != 0)
         {
-            swapped = 1;
-            swap_header(headerdata, 512);
+            swapped = true;
+            rom_swap_header(headerdata, 512);
         }
 
         if (fast != 1)
@@ -1425,13 +1427,13 @@ void loadrom(surface_t *disp, char *buff, int fast)
         checksum_fix_on = rom_config[5];
         boot_country = rom_config[7]; //boot_block
 
-        if (gbload == 1)
+        if (gbload == true)
             boot_save = 1;
 
-        if (swapped == 1)
+        if (swapped == true)
         {
-            while (evd_isDmaBusy())
-                ;
+            while (evd_isDmaBusy());
+
             evd_mmcSetDmaSwap(1);
 
             TRACE(disp, "swapping on");
@@ -1558,7 +1560,7 @@ int backupSaveData(surface_t *disp)
                 {                                 //we are V3 and have had a hard reboot
                     evd_writeReg(REG_SAV_CFG, 1); //so we need to tell the save register it still has data.
                 }
-                save_after_reboot = 1;
+                save_after_reboot = true;
             }
             else
             {
@@ -1930,7 +1932,7 @@ void readSDcard(surface_t *disp, char *directory)
         for (;;) {
             res = f_readdir(&dir, &fno);                   /* Read a directory item */
             if (res != FR_OK || fno.fname[0] == 0) break;  /* Break on error or end of dir */
-            if (!strcmp(fno.fname, "System Volume Information") == 0 || (!strcmp(fno.fname, "ED64") == 0 && hide_sysfolder == 0))
+            if (!strcmp(fno.fname, "System Volume Information") == 0 || (!strcmp(fno.fname, "ED64") == 0 && hide_sysfolder == false))
             {
                 if (fno.fattrib & AM_DIR) {                    /* It is a directory */
                     list[count - 1].type = DT_DIR;
@@ -2274,7 +2276,7 @@ void bootRom(surface_t *disp, int silent)
         }
 
         disable_interrupts();
-        int bios_cic = getCicType(1);
+        int bios_cic = rom_get_cic_type(1);
 
         if (checksum_fix_on)
         {
@@ -3499,7 +3501,7 @@ void handleInput(surface_t *disp, sprite_t *contr)
                     drawShortInfoBox(disp, "    rom not found", 0);
                 }
             }
-            else if (list[cursor].type != DT_DIR && empty == 0)
+            else if (list[cursor].type != DT_DIR && empty == false)
             {
                 loadFile(disp);
             }
@@ -3657,7 +3659,7 @@ void handleInput(surface_t *disp, sprite_t *contr)
         {
         case file_manager:
 
-            if (list[cursor].type != DT_DIR && empty == 0)
+            if (list[cursor].type != DT_DIR && empty == false)
             {
                 while (!(disp = display_lock()));
                 new_scroll_pos(&cursor, &page, MAX_LIST, count);
@@ -3704,10 +3706,10 @@ void handleInput(surface_t *disp, sprite_t *contr)
         case rom_loaded:
 
             //rom start screen
-            if (cheats_on == 0)
+            if (cheats_on == false)
             {
                 printText("cheat system activated...", 3, -1, disp);
-                cheats_on = 1;
+                cheats_on = true;
             }
             break;
 
@@ -3729,7 +3731,7 @@ void handleInput(surface_t *disp, sprite_t *contr)
             switch (identify_accessory(0))
             {
             case ACCESSORY_NONE:
-                printText("No Mempak", 9, -1, disp);
+                printText("No CPak", 9, -1, disp);
                 break;
 
             case ACCESSORY_MEMPAK:
@@ -3768,7 +3770,7 @@ void handleInput(surface_t *disp, sprite_t *contr)
             drawBoxNumber(disp, 2);
             display_show(disp);
 
-            printText("Mempak-Restore:", 9, 9, disp);
+            printText("CPak-Restore:", 9, 9, disp);
             printText(" ", 9, -1, disp);
 
             file_to_mpk(disp, rom_filename);
@@ -4074,7 +4076,7 @@ void handleInput(surface_t *disp, sprite_t *contr)
         {
             while (!(disp = display_lock()));
 
-            if (list[cursor].type == DT_DIR && empty == 0)
+            if (list[cursor].type == DT_DIR && empty == false)
             {
                 char name_dir[256];
 
@@ -4110,7 +4112,7 @@ void handleInput(surface_t *disp, sprite_t *contr)
                 readSDcard(disp, name_dir);
                 display_show(disp);
             } //mapping 1 and dir
-            else if (list[cursor].type != DT_DIR && empty == 0)
+            else if (list[cursor].type != DT_DIR && empty == false)
             { //open
                 loadFile(disp);
             }
@@ -4145,14 +4147,15 @@ void handleInput(surface_t *disp, sprite_t *contr)
         {
             char name_file[256];
 
-            if (strcmp(pwd, "/") == 0)
+            if (strcmp(pwd, "/") == 0) {
                 sprintf(name_file, "/%s", list[cursor].filename);
-            else
+            }
+            else {
                 sprintf(name_file, "%s/%s", pwd, list[cursor].filename);
+            }
 
             TCHAR rom_cfg_file[128];
 
-            u8 resp = 0;
 
             //set rom_cfg
             sprintf(rom_cfg_file, "/%s/CFG/%s.CFG", ED64_FIRMWARE_PATH, rom_filename);
@@ -4193,7 +4196,7 @@ void handleInput(surface_t *disp, sprite_t *contr)
                 drawRomConfigBox(disp, 0);
                 display_show(disp);
                 drawShortInfoBox(disp, "         done", 0);
-                toplist_reload = 1;
+                toplist_reload = true;
             }
 
             input_mapping = abort_screen;
@@ -4401,16 +4404,17 @@ void handleInput(surface_t *disp, sprite_t *contr)
 //entry point
 int main(void) {
 
+    bool fast_boot = false;
+
     //dfs init for the rom-attached virtual filesystem
     assertf(dfs_init(DFS_DEFAULT_LOCATION) == DFS_ESUCCESS,"Couldn't initialize ROM DFS");
 
-    bool fast_boot = false;
-
-    //reserve memory
-    list = malloc(sizeof(direntry_t));
-
     // everdrive initial function
     ed64_configure();
+
+    
+    //reserve memory
+    list = malloc(sizeof(direntry_t));
 
     //fast boot for backup-save data
     int sj = evd_readReg(REG_CFG); // not sure if this is needed!
@@ -4521,16 +4525,13 @@ int main(void) {
         sndPlayBGM("rom:/sounds/bgm21.it");
     }
 
-    // !!!!!!! FIXME !!!!!!!
-    // We need to check if the strings are not null!
-    // border_color_1 = translate_color(border_color_1_s);
-    // border_color_2 = translate_color(border_color_2_s);
-    // box_color = translate_color(box_color_s);
-    // selection_color = translate_color(selection_color_s);
-    // selection_font_color = translate_color(selection_font_color_s);
-    // list_font_color = translate_color(list_font_color_s);
-    // list_dir_font_color = translate_color(list_dir_font_color_s);
-    // !!!!!!! FINISH FIXME !!!!!!!
+    border_color_1 = translate_color(border_color_1_s);
+    border_color_2 = translate_color(border_color_2_s);
+    box_color = translate_color(box_color_s);
+    selection_color = translate_color(selection_color_s);
+    selection_font_color = translate_color(selection_font_color_s);
+    list_font_color = translate_color(list_font_color_s);
+    list_dir_font_color = translate_color(list_dir_font_color_s);
 
     while (!(disp = display_lock()));
 
