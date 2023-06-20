@@ -2792,16 +2792,16 @@ void drawRomConfigBox(surface_t *disp, int line)
     switch (rom_config[3])
     {
     case 0:
-        printText("      Tv: DEFAULT", 9, -1, disp);
+        printText(" TV Mode: Default", 9, -1, disp);
         break;
     case 1:
-        printText("      Tv: NTSC", 9, -1, disp);
+        printText(" TV Mode: NTSC", 9, -1, disp);
         break;
     case 2:
-        printText("      Tv: PAL", 9, -1, disp);
+        printText(" TV Mode: PAL", 9, -1, disp);
         break;
     case 3:
-        printText("      Tv: M-PAL", 9, -1, disp);
+        printText(" TV Mode: M-PAL", 9, -1, disp);
         break;
     default:
         break;
@@ -2810,10 +2810,10 @@ void drawRomConfigBox(surface_t *disp, int line)
     switch (rom_config[4])
     {
     case 0:
-        printText("   Cheats: OFF", 9, -1, disp);
+        printText("  Cheats: Off", 9, -1, disp);
         break;
     case 1:
-        printText("   Cheats: ON", 9, -1, disp);
+        printText("  Cheats: On", 9, -1, disp);
         break;
     default:
         break;
@@ -2834,22 +2834,22 @@ void drawRomConfigBox(surface_t *disp, int line)
     switch (rom_config[6])
     {
     case 0:
-        printText("  Rating: off", 9, -1, disp);
+        printText("  Rating: Off", 9, -1, disp);
         break;
     case 1:
-        printText("  Rating: common", 9, -1, disp);
+        printText("  Rating: Common", 9, -1, disp);
         break;
     case 2:
-        printText("  Rating: uncommon", 9, -1, disp);
+        printText("  Rating: Uncommon", 9, -1, disp);
         break;
     case 3:
-        printText("  Rating: rare", 9, -1, disp);
+        printText("  Rating: Rare", 9, -1, disp);
         break;
     case 4:
-        printText("  Rating: epic", 9, -1, disp);
+        printText("  Rating: Epic", 9, -1, disp);
         break;
     case 5:
-        printText("  Rating: legendary", 9, -1, disp);
+        printText("  Rating: Legendary", 9, -1, disp);
         break;
 
     default:
@@ -2859,7 +2859,7 @@ void drawRomConfigBox(surface_t *disp, int line)
     switch (rom_config[7])
     {
     case 0:
-        printText(" Country: default", 9, -1, disp);
+        printText(" Country: Default", 9, -1, disp);
         break;
     case 1:
         printText(" Country: NTSC", 9, -1, disp);
@@ -2872,8 +2872,8 @@ void drawRomConfigBox(surface_t *disp, int line)
     }
 
     printText(" ", 9, -1, disp);
-    printText("B Cancel", 9, -1, disp);
-    printText("A Save config", 9, -1, disp);
+    printText("(B) - Cancel", 9, -1, disp);
+    printText("(A) - Save", 9, -1, disp);
 }
 
 //draws the charset for the textinputscreen
@@ -2972,6 +2972,7 @@ void showDeletePrompt(surface_t *disp)
     menu_delete(disp, isdir);
 }
 
+
 void showAboutScreen(surface_t *disp)
 {
     while (!(disp = display_lock()));
@@ -2986,6 +2987,8 @@ void showAboutScreen(surface_t *disp)
 
     menu_about(disp);
 }
+
+
 void showControlScreen(surface_t *disp)
 {
     while (!(disp = display_lock()));
@@ -3000,6 +3003,8 @@ void showControlScreen(surface_t *disp)
 
     menu_controls(disp);
 }
+
+
 void loadFile(surface_t *disp)
 {
     char name_file[256];
@@ -3009,7 +3014,7 @@ void loadFile(surface_t *disp)
     else
         sprintf(name_file, "%s/%s", pwd, list[cursor].filename);
 
-    int ft = 0;
+    uint16_t file_type = 0;
     char _upper_name_file[256];
 
     strcpy(_upper_name_file, name_file);
@@ -3024,20 +3029,26 @@ void loadFile(surface_t *disp)
     sprintf(extension, "%s", (pch + 1)); //0123456
 
 
-    if (!strcmp(extension, "Z64") || !strcmp(extension, "V64") || !strcmp(extension, "N64")) //TODO: an enum would be better
-        ft = 1;
-    else if (!strcmp(extension, "MPK"))
-        ft = 2;
-    else if (!strcmp(extension, "GB") || !strcmp(extension, "GBC") || !strcmp(extension, "SGB"))
-        ft = 3;
-    else if (!strcmp(extension, "NES"))
-        ft = 4;
-    else if (!strcmp(extension, "GG"))
-        ft = 5;
-    else if (!strcmp(extension, "MSX") || !strcmp(extension, "ROM"))
-        ft = 6;
+    if (!strcmp(extension, "Z64") || !strcmp(extension, "V64") || !strcmp(extension, "N64")) { //TODO: an enum would be better
+        file_type = 1;
+    }
+    else if (!strcmp(extension, "MPK")) {
+        file_type = 2;
+    }
+    else if (!strcmp(extension, "GB") || !strcmp(extension, "GBC") || !strcmp(extension, "SGB")) {
+        file_type = 3;
+    }
+    else if (!strcmp(extension, "NES")) {
+        file_type = 4;
+    }
+    else if (!strcmp(extension, "GG")) {
+        file_type = 5;
+    }
+    else if (!strcmp(extension, "MSX") || !strcmp(extension, "ROM")) {
+        file_type = 6;
+    }
 
-    if (ft != 2)
+    if (file_type != 2 && file_type != 0)
     {
         while (!(disp = display_lock()));
 
@@ -3049,7 +3060,8 @@ void loadFile(surface_t *disp)
         display_show(disp);
         select_mode = 9;
     }
-    switch (ft)
+
+    switch (file_type)
     {
     case 1:
         if (quick_boot) //write to the file
@@ -3088,7 +3100,7 @@ void loadFile(surface_t *disp)
             }
             else
             {
-                TRACE(disp, "Couldnt Open file");
+                TRACE(disp, "Could not open file");
             }
 
         }
@@ -3136,24 +3148,21 @@ void handleInput(surface_t *disp, sprite_t *contr)
         {
         case file_manager:
 
-        if (sound_on)
-        playSound(4);
+            if (sound_on) {
+                playSound(4);
+            }
 
-            if (select_mode)
-            {
-                if (count != 0)
-                {
-                    if (scroll_behaviour == 1)
+            if (select_mode) {
+                if (count != 0) {
+                    if (scroll_behaviour == 1) {
                         cursor--;
-                    else if (cursor != 0)
-                    {
-                        if ((cursor + 0) % 20 == 0)
-                        {
+                    }
+                    else if (cursor != 0) {
+                        if ((cursor + 0) % 20 == 0) {
                             cursor--;
                             page -= 20;
                         }
-                        else
-                        {
+                        else {
                             cursor--;
                         }
                     }
@@ -3208,24 +3217,22 @@ void handleInput(surface_t *disp, sprite_t *contr)
         {
         case file_manager:
 
-        if (sound_on)
-        playSound(4);
+            if (sound_on) {
+                playSound(4);
+            }
 
             if (select_mode)
             {
-                if (count != 0)
-                {
-                    if (scroll_behaviour == 1)
+                if (count != 0) {
+                    if (scroll_behaviour == 1) {
                         cursor++;
-                    else if (cursor + 1 != count)
-                    {
-                        if ((cursor + 1) % 20 == 0)
-                        {
+                    }
+                    else if (cursor + 1 != count) {
+                        if ((cursor + 1) % 20 == 0) {
                             cursor++;
                             page += 20;
                         }
-                        else
-                        {
+                        else {
                             cursor++;
                         }
                     }
@@ -3278,10 +3285,8 @@ void handleInput(surface_t *disp, sprite_t *contr)
         switch (input_mapping)
         {
         case file_manager:
-            if (select_mode)
-            {
-                if (count != 0 && scroll_behaviour == 0 && cursor - 20 >= 0)
-                {
+            if (select_mode) {
+                if (count != 0 && scroll_behaviour == 0 && cursor - 20 >= 0) {
                     page -= 20;
                     cursor = page;
                 }
@@ -3325,8 +3330,7 @@ void handleInput(surface_t *disp, sprite_t *contr)
         {
         case file_manager:
 
-            if (select_mode)
-            {
+            if (select_mode) {
                 if ((count != 0) &&
                     (scroll_behaviour == 0) &&
                     (page + 20 != count) &&
@@ -3381,15 +3385,13 @@ void handleInput(surface_t *disp, sprite_t *contr)
         case file_manager:
 
             // quick boot
-            if (quick_boot)
-            {
+            if (quick_boot) {
                 FRESULT result;
                 FIL file;
                 UINT bytesread;
                 result = f_open(&file, "/"ED64_FIRMWARE_PATH"/LASTROM.CFG", FA_READ);
 
-                if (result == FR_OK)
-                {
+                if (result == FR_OK) {
                     int fsize = f_size(&file) + 1; //extra char needed for null terminator '/0'
                     uint8_t lastrom_cfg_data[fsize];
 
@@ -3420,9 +3422,8 @@ void handleInput(surface_t *disp, sprite_t *contr)
                     loadrom(disp, lastrom_cfg_data, 1);
                     display_show(disp);
                 }
-                else
-                {
-                    drawShortInfoBox(disp, "    rom not found", 0);
+                else {
+                    drawShortInfoBox(disp, "    ROM not found", 0);
                 }
             }
             else if (list[cursor].type != DT_DIR && dir_empty == false)
@@ -3489,8 +3490,9 @@ void handleInput(surface_t *disp, sprite_t *contr)
         case file_manager:
 
             input_mapping = cpak_menu;
-            if (sound_on)
+            if (sound_on) {
                 playSound(2);
+            }
             while (!(disp = display_lock()));
             new_scroll_pos(&cursor, &page, MAX_LIST, count);
             clearScreen(disp); //part clear?
@@ -3555,14 +3557,18 @@ void handleInput(surface_t *disp, sprite_t *contr)
         case char_input:
 
             //chr input screen
-            if (set == 1)
+            if (set == 1) {
                 drawInputAdd(disp, "A"); //P X )
-            if (set == 2)
+            }
+            if (set == 2) {
                 drawInputAdd(disp, "H");
-            if (set == 3)
+            }
+            if (set == 3) {
                 drawInputAdd(disp, "O");
-            if (set == 4)
+            }
+            if (set == 4) {
                 drawInputAdd(disp, "V");
+            }
             break;
 
         case cpak_choice:
@@ -3617,14 +3623,18 @@ void handleInput(surface_t *disp, sprite_t *contr)
         case char_input:
 
             //chr input screen
-            if (set == 1)
+            if (set == 1) {
                 drawInputAdd(disp, "B"); //P X )
-            if (set == 2)
+            }
+            if (set == 2) {
                 drawInputAdd(disp, "I");
-            if (set == 3)
+            }
+            if (set == 3) {
                 drawInputAdd(disp, "P");
-            if (set == 4)
+            }
+            if (set == 4) {
                 drawInputAdd(disp, "W");
+            }
             break;
 
         case rom_loaded:
@@ -3871,10 +3881,12 @@ void handleInput(surface_t *disp, sprite_t *contr)
                 //open
                 char name_file[64];
 
-                if (strcmp(pwd, "/") == 0)
+                if (strcmp(pwd, "/") == 0) {
                     sprintf(name_file, "/%s", list[cursor].filename);
-                else
+                }
+                else {
                     sprintf(name_file, "%s/%s", pwd, list[cursor].filename);
+                }
 
                 char _upper_name_file[64];
 
@@ -4160,10 +4172,12 @@ void handleInput(surface_t *disp, sprite_t *contr)
             {
                 char name_file[256];
 
-                if (strcmp(pwd, "/") == 0)
+                if (strcmp(pwd, "/") == 0) {
                     sprintf(name_file, "/%s", list[cursor].filename);
-                else
-                    sprintf(name_file, "%s/%s", pwd, list[cursor].filename);    
+                }
+                else {
+                    sprintf(name_file, "%s/%s", pwd, list[cursor].filename);
+                }
                 
                 f_unlink(name_file);
 
@@ -4275,14 +4289,18 @@ void handleInput(surface_t *disp, sprite_t *contr)
             //chr input screen
 
             /* Lazy switching */
-            if (set == 1)
+            if (set == 1) {
                 drawInputAdd(disp, "E"); //P X )
-            else if (set == 2)
+            }
+            else if (set == 2) {
                 drawInputAdd(disp, "L");
-            else if (set == 3)
+            }
+            else if (set == 3) {
                 drawInputAdd(disp, "S");
-            else if (set == 4)
+            }
+            else if (set == 4) {
                 drawInputAdd(disp, "Z");
+            }
             break;
 
         case toplist:
