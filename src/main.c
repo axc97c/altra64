@@ -4459,7 +4459,7 @@ int main(void) {
         background = loadPng(background_path);
     }
     else {
-            background = read_sprite("rom:/sprites/background.sprite");
+        background = read_sprite("rom:/sprites/background.sprite");
     }
 
     //todo: if bgm is enabled, we should start it...
