@@ -27,7 +27,7 @@ enum MemoryPakFormat
 static uint8_t mempak_data[128 * 256];
 char *cpak_save_path;
 
-char ___TranslateNotes(char *bNote, char *Text)
+char ___TranslateNotes(uint8_t *bNote, char *Text)
 {
 #pragma warning(disable : 4305 4309)
     char cReturn = 0x00;
@@ -72,7 +72,7 @@ char ___TranslateNotes(char *bNote, char *Text)
     return cReturn;
 }
 
-char ___CountBlocks(char *bMemPakBinary, char *aNoteSizes)
+char ___CountBlocks(uint8_t *bMemPakBinary, char *aNoteSizes)
 {
     int wRemainingBlocks = 123;
     char bNextIndex;
@@ -98,10 +98,10 @@ char ___CountBlocks(char *bMemPakBinary, char *aNoteSizes)
 }
 
 //old method to write a file to the mempak at controller 1
-int file_to_mpk(surface_t *disp, u8 *filename)
+int file_to_mpk(surface_t *disp, char *filename)
 {
     enum MemoryPakFormat memorypak_format;
-    u8 buff[64];
+    char buff[64];
 
     FRESULT result;
     FIL file;
@@ -112,7 +112,7 @@ int file_to_mpk(surface_t *disp, u8 *filename)
     {
         //int fsize = f_size(&file);
 
-        u8 *pch;
+        char *pch;
         pch = strrchr(filename, '.');
         sprintf(buff, "%s", (pch + 2));
 
@@ -156,7 +156,7 @@ int file_to_mpk(surface_t *disp, u8 *filename)
 
 void view_mpk_file(surface_t *disp, char *mpk_filename)
 {
-    u8 buff[64];
+    char buff[64];
 
     FRESULT result;
     FIL file;
@@ -167,7 +167,7 @@ void view_mpk_file(surface_t *disp, char *mpk_filename)
     {
         //int fsize = f_size(&file);
 
-        u8 *pch;
+        char *pch;
         pch = strrchr(mpk_filename, '.');
         sprintf(buff, "%s", (pch + 2));
 
@@ -382,9 +382,9 @@ void view_mpk(surface_t *disp)
 //old function to dump a ControllerPak to a file
 void mpk_to_file(surface_t *disp, char *mpk_filename, int quick)
 {
-    u8 buff[64];
+    char buff[64];
     u8 v = 0;
-    u8 ok = 0;
+    //u8 ok = 0;
 
     if (quick)
         sprintf(buff, "%s%s", cpak_save_path, mpk_filename);

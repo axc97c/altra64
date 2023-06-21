@@ -129,7 +129,7 @@ uint16_t cursor_history_pos = 0;
 bool dir_empty = false;
 
 //start with filebrowser menu key settings
-enum InputMap
+typedef enum
 {
     none,
     file_manager,
@@ -145,8 +145,10 @@ enum InputMap
     abort_screen,
     control_screen,
     delete_prompt,
-};
-enum InputMap input_mapping = file_manager;
+    __end
+} input_map_t;
+
+input_map_t input_mapping = file_manager;
 
 //holds the string of the character input screen result
 //int text_input_on = 0;
@@ -163,8 +165,8 @@ bool save_after_reboot = false;
 
 //cart id from the rom header
 uint8_t cartID[4];
-char curr_dirname[64];
-char pwd[64];
+char curr_dirname[256];
+char pwd[256];
 TCHAR rom_filename[256];
 
 uint32_t rom_buff[128]; //rom buffer
@@ -825,7 +827,7 @@ void updateFirmware(char *filename)
 void ed64_configure()
 {
     uint16_t msg = 0;
-    uint8_t buff[16];
+    char buff[16];
     uint16_t firm;
 
     evd_init();
@@ -895,7 +897,7 @@ void clearScreen(surface_t *disp)
     drawBoxNumber(disp, 1); //filebrowser box
 }
 
-void romInfoScreen(surface_t *disp, u8 *buff, int silent)
+void romInfoScreen(surface_t *disp, char *buff, int silent)
 {
     TCHAR filename[64];
     sprintf(filename, "%s", buff);
@@ -905,7 +907,7 @@ void romInfoScreen(surface_t *disp, u8 *buff, int silent)
     FRESULT result;
 
     int fsize = 512;                 //rom-headersize 4096 but the bootcode is not needed
-    unsigned char headerdata[fsize]; //1*512
+    uint8_t headerdata[fsize]; //1*512
 
     FIL file;
     UINT bytesread;
@@ -936,7 +938,7 @@ void romInfoScreen(surface_t *disp, u8 *buff, int silent)
         if (silent != 1)
         {
             //char 32-51 name
-            unsigned char rom_name[32];
+            char rom_name[32];
 
             for (int u = 0; u < 19; u++)
             {
@@ -966,26 +968,26 @@ void romInfoScreen(surface_t *disp, u8 *buff, int silent)
         cic = get_cic(&headerdata[0x40]);
 
         uint8_t cartID_short[4];
-        sprintf(cartID_short, "%c%c\0", headerdata[0x3C], headerdata[0x3D]);
+        sprintf(cartID_short, "%c%c", headerdata[0x3C], headerdata[0x3D]);
 
         if (get_cic_save(cartID_short, &cic, &save))
         {
             if (silent != 1)
             {
                 printText("found in db", 11, -1, disp);
-                unsigned char save_type_str[12];
+                char save_type_str[12];
                 sprintf(save_type_str, "Save: %s", saveTypeToExtension(save, ext_type));
                 printText(save_type_str, 11, -1, disp);
 
-                unsigned char cic_type_str[12];
+                char cic_type_str[14];
 
                 switch (cic)
                 {
                     case 4:
-                    sprintf(cic_type_str, "CIC: CIC-5101", cic);
+                    sprintf(cic_type_str, "CIC: CIC-5101");
                     break;
                     case 7:
-                    sprintf(cic_type_str, "CIC: CIC-5167", cic);
+                    sprintf(cic_type_str, "CIC: CIC-5167");
                     break;
                     default:
                     sprintf(cic_type_str, "CIC: CIC-610%i", cic);
@@ -1000,7 +1002,7 @@ void romInfoScreen(surface_t *disp, u8 *buff, int silent)
 
         if (silent != 1)
         {
-            char box_path[32];
+            char box_path[128];
 
             sprite_t *n64cover;
 
@@ -1332,7 +1334,7 @@ void loadrom(surface_t *disp, char *buff, int fast)
     {
         bool swapped = false;
         int headerfsize = 512; //rom-headersize 4096 but the bootcode is not needed
-        unsigned char headerdata[headerfsize]; //1*512
+        uint8_t headerdata[headerfsize]; //1*512
         int fsize = f_size(&file);
         int fsizeMB = fsize /1048576; //Bytes in a MB
 
@@ -1357,7 +1359,7 @@ void loadrom(surface_t *disp, char *buff, int fast)
         if (fast != 1)
         {
             //char 32-51 name
-            unsigned char rom_name[32];
+            char rom_name[32];
 
             for (int u = 0; u < 19; u++)
             {
@@ -1377,7 +1379,7 @@ void loadrom(surface_t *disp, char *buff, int fast)
 
 
             //unique cart id for gametype
-            unsigned char cartID_str[12];
+            char cartID_str[12];
             sprintf(cartID_str, "ID: %c%c%c%c", headerdata[0x3B], headerdata[0x3C], headerdata[0x3D], headerdata[0x3E]);
             printText(cartID_str, 3, -1, disp);
         }
@@ -1387,26 +1389,26 @@ void loadrom(surface_t *disp, char *buff, int fast)
         cic = get_cic(&headerdata[0x40]);
 
         unsigned char cartID_short[4];
-        sprintf(cartID_short, "%c%c\0", headerdata[0x3C], headerdata[0x3D]);
+        sprintf(cartID_short, "%c%c", headerdata[0x3C], headerdata[0x3D]);
 
         if (get_cic_save(cartID_short, &cic, &save))
         {
             if (fast != 1)
             {
                 printText("found in db", 3, -1, disp);
-                unsigned char save_type_str[12];
+                char save_type_str[12];
                 sprintf(save_type_str, "Save: %s", saveTypeToExtension(save, ext_type));
                 printText(save_type_str, 3, -1, disp);
 
-                unsigned char cic_type_str[12];
+                char cic_type_str[14];
 
                 switch (cic)
                 {
                     case 4:
-                    sprintf(cic_type_str, "CIC: CIC-5101", cic);
+                    sprintf(cic_type_str, "CIC: CIC-5101");
                     break;
                     case 7:
-                    sprintf(cic_type_str, "CIC: CIC-5167", cic);
+                    sprintf(cic_type_str, "CIC: CIC-5167");
                     break;
                     default:
                     sprintf(cic_type_str, "CIC: CIC-610%i", cic);
@@ -1498,7 +1500,7 @@ void loadrom(surface_t *disp, char *buff, int fast)
 int backupSaveData(surface_t *disp)
 {
     //backup cart-save on sd after reboot
-    TCHAR config_file_path[32];
+    TCHAR config_file_path[128];
     sprintf(config_file_path, "/%s/LASTROM.CFG", ED64_FIRMWARE_PATH);
 
     u8 save_format;
@@ -1514,7 +1516,7 @@ int backupSaveData(surface_t *disp)
     {
         printText("updating last played game record...", 3, 4, disp);
 
-        int fsize = f_size(&file);
+        //int fsize = f_size(&file);
 
 
         result =
@@ -1644,7 +1646,7 @@ int saveTypeFromSd(surface_t *disp, char *rom_name, int stype)
 
     if (result == FR_OK)
     {
-        int fsize = f_size(&file);
+        //int fsize = f_size(&file);
 
         result =
         f_read (
@@ -1733,7 +1735,7 @@ int saveTypeToSd(surface_t *disp, char *rom_name, int stype)
     TRACEF(disp, "size for save=%i", size);
 
     FIL file;
-    UINT bytesread;
+    //UINT bytesread;
     result = f_open(&file, fname, FA_WRITE | FA_OPEN_ALWAYS); //Could use FA_CREATE_ALWAYS but this could lead to the posibility of the file being emptied
 
     if (result == FR_OK)
@@ -1777,7 +1779,7 @@ int saveTypeToSd(surface_t *disp, char *rom_name, int stype)
 //check out the userfriendly ini file for config-information
 int readConfigFile(void)
 {
-    TCHAR filename[32];
+    TCHAR filename[128];
     sprintf(filename, "/%s/ALTRA64.ini", ED64_FIRMWARE_PATH);
 
     FRESULT result;
@@ -1847,7 +1849,7 @@ uint32_t str2int(uint8_t data)
     return data;
 }
 
-uint32_t translate_color(uint8_t *hexstring)
+uint32_t translate_color(char *hexstring)
 {
     int r = str2int(hexstring[0]) * 16 + str2int(hexstring[1]);
     int g = str2int(hexstring[2]) * 16 + str2int(hexstring[3]);
@@ -1867,7 +1869,7 @@ void readSDcard(surface_t *disp, char *directory)
 
     FRESULT res;
     DIR dir;
-    UINT i;
+    //UINT i;
     static FILINFO fno;
     
     count = 1;
@@ -1952,7 +1954,7 @@ int readCheatFile(TCHAR *filename, uint32_t *cheat_lists[2])
     {
         int fsize = f_size(&file);
 
-        char *cheatfile = malloc(fsize);
+        unsigned char *cheatfile = malloc(fsize);
         if (!cheatfile)
         {
             return -2; // Out of memory
@@ -2179,7 +2181,7 @@ void bootRom(surface_t *disp, int silent)
             gsCheats = 1;
             printText("try to load cheat-file...", 3, -1, disp);
 
-            char cheat_filename[64];
+            char cheat_filename[128];
             sprintf(cheat_filename, "/%s/CHEATS/%s.yml", ED64_FIRMWARE_PATH, rom_filename);
 
             int ok = readCheatFile(cheat_filename, cheat_lists);
@@ -3022,8 +3024,8 @@ void loadFile(surface_t *disp)
     strhicase(_upper_name_file, strlen(_upper_name_file));
     sprintf(_upper_name_file, "%s", _upper_name_file);
 
-    u8 extension[4];
-    u8 *pch;
+    char extension[4];
+    char *pch;
     pch = strrchr(_upper_name_file, '.'); //asd.n64
 
     sprintf(extension, "%s", (pch + 1)); //0123456
@@ -3053,7 +3055,7 @@ void loadFile(surface_t *disp)
         while (!(disp = display_lock()));
 
         clearScreen(disp);
-        uint16_t msg = 0;
+        //uint16_t msg = 0;
         evd_ulockRegs();
         wait_ms(10);
         sprintf(rom_filename, "%s", list[cursor].filename);
@@ -3388,12 +3390,12 @@ void handleInput(surface_t *disp, sprite_t *contr)
             if (quick_boot) {
                 FRESULT result;
                 FIL file;
-                UINT bytesread;
+                //UINT bytesread;
                 result = f_open(&file, "/"ED64_FIRMWARE_PATH"/LASTROM.CFG", FA_READ);
 
                 if (result == FR_OK) {
                     int fsize = f_size(&file) + 1; //extra char needed for null terminator '/0'
-                    uint8_t lastrom_cfg_data[fsize];
+                    char lastrom_cfg_data[fsize];
 
                     // result =
                     // f_read (
@@ -3407,7 +3409,7 @@ void handleInput(surface_t *disp, sprite_t *contr)
 
                     f_close(&file);
 
-                    u8 *file_name = strrchr(lastrom_cfg_data, '/');
+                    char *file_name = strrchr(lastrom_cfg_data, '/');
 
                     while (!(disp = display_lock()));
                     clearScreen(disp);
@@ -3546,12 +3548,12 @@ void handleInput(surface_t *disp, sprite_t *contr)
 
             //c-up or A
             while (!(disp = display_lock()));
-                new_scroll_pos(&cursor, &page, MAX_LIST, count);
-                clearScreen(disp); //part clear?
-                display_dir(list, cursor, page, MAX_LIST, count, disp);
-                drawConfirmBox(disp);
-                //confirm format mpk
-                input_mapping = cpak_format;
+            new_scroll_pos(&cursor, &page, MAX_LIST, count);
+            clearScreen(disp); //part clear?
+            display_dir(list, cursor, page, MAX_LIST, count, disp);
+            drawConfirmBox(disp);
+            //confirm format mpk
+            input_mapping = cpak_format;
             break;
 
         case char_input:
@@ -3757,7 +3759,7 @@ void handleInput(surface_t *disp, sprite_t *contr)
             {
                 //show rom cfg screen
 
-                char name_file[64];
+                char name_file[245];
 
                 if (strcmp(pwd, "/") == 0)
                     sprintf(name_file, "/%s", list[cursor].filename);
@@ -3769,15 +3771,15 @@ void handleInput(surface_t *disp, sprite_t *contr)
                      */
 
                 //TODO: this code is very similar to that used in loadFile, we should move it to a seperate function!
-                char _upper_name_file[64];
+                char _upper_name_file[244];
 
                 strcpy(_upper_name_file, name_file);
 
                 strhicase(_upper_name_file, strlen(_upper_name_file));
                 sprintf(_upper_name_file, "%s", _upper_name_file);
 
-                u8 extension[4];
-                u8 *pch;
+                char extension[4];
+                char *pch;
                 pch = strrchr(_upper_name_file, '.'); //asd.n64
 
                 sprintf(extension, "%s", (pch + 1)); //0123456
@@ -3879,7 +3881,7 @@ void handleInput(surface_t *disp, sprite_t *contr)
             {
                 //TODO: this code is similar (if not the same) as loadFile and can be optimised!
                 //open
-                char name_file[64];
+                char name_file[245];
 
                 if (strcmp(pwd, "/") == 0) {
                     sprintf(name_file, "/%s", list[cursor].filename);
@@ -3888,14 +3890,14 @@ void handleInput(surface_t *disp, sprite_t *contr)
                     sprintf(name_file, "%s/%s", pwd, list[cursor].filename);
                 }
 
-                char _upper_name_file[64];
+                char _upper_name_file[243];
 
                 strcpy(_upper_name_file, name_file);
                 strhicase(_upper_name_file, strlen(_upper_name_file));
                 sprintf(_upper_name_file, "%s", _upper_name_file);
 
-                u8 extension[4];
-                u8 *pch;
+                char extension[4];
+                char *pch;
                 pch = strrchr(_upper_name_file, '.');
                 sprintf(extension, "%s", (pch + 1));
 
@@ -3909,7 +3911,7 @@ void handleInput(surface_t *disp, sprite_t *contr)
 
                     drawBoxNumber(disp, 3); //rominfo
 
-                    uint16_t msg = 0;
+                    //uint16_t msg = 0;
                     evd_ulockRegs();
                     wait_ms(10);
                     sprintf(rom_filename, "%s", list[cursor].filename);
@@ -3922,7 +3924,7 @@ void handleInput(surface_t *disp, sprite_t *contr)
                 }
                 else if (!strcmp(extension, "MPK"))
                 { //mpk file
-                  while (!(disp = display_lock()));
+                    while (!(disp = display_lock()));
                     clearScreen(disp);
                     drawBoxNumber(disp, 4);
                     display_show(disp);
@@ -4217,7 +4219,7 @@ void handleInput(surface_t *disp, sprite_t *contr)
 
                     i++;
                 }
-                char new_pwd[64];
+                char new_pwd[256];
 
                 int j;
                 for (j = 0; j < slash_pos; j++)
@@ -4447,7 +4449,7 @@ int main(void) {
         }
     }
 
-    char background_path[64];
+    char background_path[128];
     sprintf(background_path, "/%s/wallpaper/%s", ED64_FIRMWARE_PATH, background_image);
 
     FRESULT fr;

@@ -215,17 +215,13 @@ void evd_init() {
 
 void  evd_ulockRegs(){
 
- volatile u8 val;
-
- val = regs_ptr[0];
+ volatile u8 val = regs_ptr[0];
  regs_ptr[REG_KEY] = 0x1234;
 }
 
 void evd_lockRegs() {
 
-    volatile u8 val;
-
-    val = regs_ptr[0];
+    volatile u8 val = regs_ptr[0];
     regs_ptr[REG_KEY] = 0;
 }
 

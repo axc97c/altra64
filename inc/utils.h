@@ -36,7 +36,7 @@ void restoreTiming(void);
 void simulate_boot(uint32_t boot_cic, uint8_t bios_cic, uint32_t *cheat_list[2]);
 
 
-int get_cic_save(char *cartid, int *cic, int *save);
+int get_cic_save(uint8_t *cartid, int *cic, int *save);
 //const char* saveTypeToExtension(int type);
 const char* saveTypeToExtension(int type, int etype);
 int saveTypeToSize(int type);

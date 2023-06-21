@@ -32,14 +32,14 @@ char *trimr(char *s);
 char *trim(char *s);
 char *strlibkill(char *s);
 
-void strhicase(u8 *str, u8 len);
-u16 strcon(u8 *str1, u8 *str2, u8 *dst, u16 max_len);
-u8 slen(u8 *str);
-u8 scopy(u8 *src, u8 *dst);
+void strhicase(char *str, u16 len);
+u16 strcon(char *str1, char *str2, char *dst, u16 max_len);
+u16 slen(char *str);
+u16 scopy(char *src, char *dst);
 
-u8 streq(u8 *str1, u8 *str2);
-u8 streql(u8 *str1, u8 *str2, u8 len);
+u8 streq(char *str1, char *str2);
+u8 streql(char *str1, char *str2, u16 len);
 
-u16 strContain(u8 *target, u8 *str);
+u16 strContain(char *target, char *str);
 
 #endif

@@ -49,7 +49,7 @@ static uint32_t si_crc32(const uint8_t *data, size_t size);
 
 // Determines the CIC seed for a cart, given the ROM data.
 //int get_cic_seed(const uint8_t *rom_data, uint32_t *cic_seed) {
-int get_cic(unsigned char *rom_data) {
+int get_cic(uint8_t *rom_data) {
     uint32_t crc = si_crc32(rom_data + 0x40, 0x1000 - 0x40);
     uint32_t aleck64crc = si_crc32(rom_data + 0x40, 0xC00 - 0x40);
 

@@ -25,7 +25,7 @@ extern short boot_country;
 
 
 
-int get_cic_save(char *cartid, int *cic, int *save) {
+int get_cic_save(uint8_t *cartid, int *cic, int *save) {
     // variables
     int NUM_CARTS = 138;
     int i;
