@@ -17,3 +17,6 @@
 *properties.json
 /.vs
 /.vscode
+
+## Asset previews (tools/make-assets.ps1)
+bin/*.png
