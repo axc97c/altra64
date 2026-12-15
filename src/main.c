@@ -3218,7 +3218,8 @@ static int port4_fired = 0;
 /* -1 = combo not held, 0 = combo held with no selection, 1-10 = game number. */
 static int port4Choice(struct controller_data *k)
 {
-    if (!(k->c[3].L && k->c[3].R && k->c[3].Z))
+    // An empty port reads back as all 1s (every button "pressed") with the error flag set.
+    if (k->c[3].err || !(k->c[3].L && k->c[3].R && k->c[3].Z))
         return -1;
     if (k->c[3].A) return 1;
     if (k->c[3].B) return 2;
