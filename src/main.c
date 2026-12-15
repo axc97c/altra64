@@ -908,7 +908,7 @@ void clearScreen(display_context_t disp)
 
 void romInfoScreen(display_context_t disp, u8 *buff, int silent)
 {
-    TCHAR filename[64];
+    TCHAR filename[256];
     sprintf(filename, "%s", buff);
     
     int swapped = 0;
@@ -1343,7 +1343,7 @@ void loadrom(display_context_t disp, u8 *buff, int fast)
 
     printText("Loading ROM, Please wait:", 3, 4, disp);
 
-    TCHAR filename[64];
+    TCHAR filename[256];
     sprintf(filename, "%s", buff);
     
     FRESULT result;
@@ -1633,10 +1633,10 @@ int saveTypeFromSd(display_context_t disp, char *rom_name, int stype)
     TCHAR fname[256] = {0};
     sprintf(fname, "/ED64/%s/%s.%s", save_path, rom_name, saveTypeToExtension(stype, ext_type));
     
-    TCHAR fname1[50] = {0};
+    TCHAR fname1[256] = {0};
     sprintf(fname1, "/ED64/%s/", save_path);
     printText(fname1, 3, -1, disp);
-    TCHAR fname2[50] = {0};
+    TCHAR fname2[256] = {0};
     sprintf(fname2, "%s.%s", rom_name, saveTypeToExtension(stype, ext_type));
     printText(fname2, 3, -1, disp);
 
@@ -2266,7 +2266,7 @@ void bootRom(display_context_t disp, int silent)
             gCheats = 1;
             printText("try to load cheat-file...", 3, -1, disp);
 
-            char cheat_filename[64];
+            char cheat_filename[256];
             sprintf(cheat_filename, "/ED64/CHEATS/%s.yml", rom_filename);
 
             int ok = readCheatFile(cheat_filename, cheat_lists);
@@ -3276,8 +3276,8 @@ static void port4Launch(display_context_t disp, int n)
 
     line[strcspn(line, "\r\n")] = '\0';
     char *file_name = strrchr(line, '/');
-    // loadrom() copies the path into a 64-byte buffer.
-    if (file_name == NULL || file_name[1] == '\0' || strlen(line) > 63)
+    // Path, CFG, save and cheat names are built in 256-byte buffers; leave room for their prefixes.
+    if (file_name == NULL || file_name[1] == '\0' || strlen(line) > 200)
     {
         sprintf(msg, "bad path on line %d", n);
         port4Draw(disp, msg);
