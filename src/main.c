@@ -3204,12 +3204,137 @@ void loadFile(display_context_t disp)
     }
 }
 
+/*
+ * RetroAutomation test launcher (controller port 4).
+ * Hold L+R+Z on port 4 and press A, B, C-up, C-down, C-left, C-right,
+ * D-up, D-down, D-left or D-right to boot line 1-10 of /ED64/launch.idx.
+ * The same choice must be seen on 3 consecutive polls, as the Pico frame will be.
+ * Holding L+R+Z alone shows port 4's raw stick bytes.
+ */
+static int port4_last = -1;
+static int port4_count = 0;
+static int port4_fired = 0;
+
+/* -1 = combo not held, 0 = combo held with no selection, 1-10 = game number. */
+static int port4Choice(struct controller_data *k)
+{
+    if (!(k->c[3].L && k->c[3].R && k->c[3].Z))
+        return -1;
+    if (k->c[3].A) return 1;
+    if (k->c[3].B) return 2;
+    if (k->c[3].C_up) return 3;
+    if (k->c[3].C_down) return 4;
+    if (k->c[3].C_left) return 5;
+    if (k->c[3].C_right) return 6;
+    if (k->c[3].up) return 7;
+    if (k->c[3].down) return 8;
+    if (k->c[3].left) return 9;
+    if (k->c[3].right) return 10;
+    return 0;
+}
+
+/* Redraws the file list with an optional info box on top. */
+static void port4Draw(display_context_t disp, char *text)
+{
+    while (!(disp = display_lock()))
+        ;
+    clearScreen(disp);
+    display_dir(list, cursor, page, MAX_LIST, count, disp);
+    if (text)
+    {
+        drawBoxNumber(disp, 7);
+        printText(text, 9, 14, disp);
+    }
+    display_show(disp);
+}
+
+/* Boots the ROM on line n of /ED64/launch.idx the same way quick boot does. Returns on failure. */
+static void port4Launch(display_context_t disp, int n)
+{
+    FIL file;
+    char line[256];
+    char msg[64];
+    int i = 0;
+
+    if (f_open(&file, "/ED64/launch.idx", FA_READ) != FR_OK)
+    {
+        port4Draw(disp, "launch.idx not found");
+        return;
+    }
+    while (f_gets(line, sizeof(line), &file))
+    {
+        if (++i == n)
+            break;
+    }
+    f_close(&file);
+    if (i != n)
+    {
+        sprintf(msg, "no line %d in launch.idx", n);
+        port4Draw(disp, msg);
+        return;
+    }
+
+    line[strcspn(line, "\r\n")] = '\0';
+    char *file_name = strrchr(line, '/');
+    // loadrom() copies the path into a 64-byte buffer.
+    if (file_name == NULL || file_name[1] == '\0' || strlen(line) > 63)
+    {
+        sprintf(msg, "bad path on line %d", n);
+        port4Draw(disp, msg);
+        return;
+    }
+
+    while (!(disp = display_lock()))
+        ;
+    clearScreen(disp);
+    evd_ulockRegs();
+    sleep(10);
+    select_mode = 9;
+    readRomConfig(disp, file_name + 1, line);
+    loadrom(disp, line, 1);
+    display_show(disp);
+}
+
+static void port4Check(display_context_t disp, struct controller_data *keys_held)
+{
+    int choice = port4Choice(keys_held);
+    char msg[64];
+
+    if (choice != port4_last)
+    {
+        if (choice == -1 && port4_last != -1)
+            port4Draw(disp, NULL); // combo released: clear the overlay
+        port4_last = choice;
+        port4_count = 0;
+        port4_fired = 0;
+    }
+    if (choice == -1)
+        return;
+
+    port4_count++;
+    if (choice == 0)
+    {
+        sprintf(msg, "P4 X:%4d Y:%4d  %02X %02X",
+                keys_held->c[3].x, keys_held->c[3].y,
+                keys_held->c[3].x & 0xFF, keys_held->c[3].y & 0xFF);
+        port4Draw(disp, msg);
+    }
+    else if (port4_count >= 3 && !port4_fired)
+    {
+        port4_fired = 1;
+        port4Launch(disp, choice);
+    }
+}
+
 void handleInput(display_context_t disp, sprite_t *contr)
 {
     //request controller
     controller_scan();
     struct controller_data keys = get_keys_down();
     struct controller_data keys_held = get_keys_held();
+
+    if (input_mapping == file_manager)
+        port4Check(disp, &keys_held);
 
     if (keys.c[0].up || keys_held.c[0].up || keys_held.c[0].y > +25)
     {
