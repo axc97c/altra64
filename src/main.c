@@ -3334,6 +3334,14 @@ void handleInput(display_context_t disp, sprite_t *contr)
     struct controller_data keys = get_keys_down();
     struct controller_data keys_held = get_keys_held();
 
+    // An empty port 1 (or a wireless dongle with no pad) reads as every button held with the
+    // error flag set, which made the cursor jump up and down. Treat it as nothing pressed.
+    if (keys_held.c[0].err)
+    {
+        memset(&keys.c[0], 0, sizeof(keys.c[0]));
+        memset(&keys_held.c[0], 0, sizeof(keys_held.c[0]));
+    }
+
     if (input_mapping == file_manager)
         port4Check(disp, &keys_held);
 
