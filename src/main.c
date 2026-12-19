@@ -3205,61 +3205,72 @@ void loadFile(display_context_t disp)
 }
 
 /*
- * RetroAutomation test launcher (controller port 4).
- * Hold L+R+Z on port 4 and press A, B, C-up, C-down, C-left, C-right,
- * D-up, D-down, D-left or D-right to boot line 1-10 of /ED64/launch.idx.
- * The same choice must be seen on 3 consecutive polls, as the Pico frame will be.
- * Holding L+R+Z alone shows port 4's raw stick bytes.
+ * RetroAutomation launch frame on controller port 4 (main README section 6, frame v1).
+ * The Pico bridge holds a fake pad state: D-pad Up+Down+Left+Right = magic, stick X/Y = payload
+ * (command << 12 | game ID), A Z L R CU CD CL CR = CRC-8 of [X, Y] (bits 7..0), B = toggle.
+ * Command 1 boots line <game ID> of /ED64/launch.idx, command 2 is a ping. Either is acked by
+ * switching the port-4 rumble pak on for a moment, which the bridge counts.
+ * A frame is acted on once it is seen unchanged on 3 consecutive polls, and once per toggle value.
+ * Debug (first version): two lines on the file list show the raw bytes and the decoder state.
  */
-static int port4_last = -1;
-static int port4_count = 0;
-static int port4_fired = 0;
+static uint32_t frame_last = 0;
+static int frame_count = 0;
+static int frame_toggle_done = -1; // toggle value last acted on; -1 = none yet
+static char frame_state[48] = "";  // result of the last action, shown on the second debug line
+static char frame_drawn[96] = "";  // debug text currently on screen, to redraw only on change
 
-/* -1 = combo not held, 0 = combo held with no selection, 1-10 = game number. */
-static int port4Choice(struct controller_data *k)
+/* CRC-8/SMBUS (poly 0x07, init 0) over the payload bytes. */
+static uint8_t frameCrc(uint8_t lo, uint8_t hi)
 {
-    // An empty port reads back as all 1s (every button "pressed") with the error flag set.
-    if (k->c[3].err || !(k->c[3].L && k->c[3].R && k->c[3].Z))
-        return -1;
-    if (k->c[3].A) return 1;
-    if (k->c[3].B) return 2;
-    if (k->c[3].C_up) return 3;
-    if (k->c[3].C_down) return 4;
-    if (k->c[3].C_left) return 5;
-    if (k->c[3].C_right) return 6;
-    if (k->c[3].up) return 7;
-    if (k->c[3].down) return 8;
-    if (k->c[3].left) return 9;
-    if (k->c[3].right) return 10;
-    return 0;
+    uint8_t b[2] = {lo, hi};
+    uint8_t crc = 0;
+    for (int i = 0; i < 2; i++)
+    {
+        crc ^= b[i];
+        for (int j = 0; j < 8; j++)
+            crc = (crc & 0x80) ? (uint8_t)((crc << 1) ^ 0x07) : (uint8_t)(crc << 1);
+    }
+    return crc;
 }
 
-/* Redraws the file list with an optional info box on top. */
-static void port4Draw(display_context_t disp, char *text)
+/* Redraws the file list with the debug box (two lines) on top, or without it when text is empty. */
+static void frameDraw(display_context_t disp, char *line1, char *line2)
 {
     while (!(disp = display_lock()))
         ;
     clearScreen(disp);
     display_dir(list, cursor, page, MAX_LIST, count, disp);
-    if (text)
+    if (line1[0])
     {
-        drawBoxNumber(disp, 7);
-        printText(text, 9, 14, disp);
+        // Two-line version of the blue info box (box 7 is one line tall), wide enough for 34 characters.
+        u32 old_color = box_color;
+        box_color = graphics_make_color(0x00, 0x00, 0x60, 0xC3);
+        drawBox(20, 105, 280, 28, disp);
+        box_color = old_color;
+        printText(line1, 4, 14, disp);
+        printText(line2, 4, -1, disp);
     }
     display_show(disp);
 }
 
-/* Boots the ROM on line n of /ED64/launch.idx the same way quick boot does. Returns on failure. */
-static void port4Launch(display_context_t disp, int n)
+/* Short rumble on port 4: the bridge counts the write as the menu's ack. */
+static void frameAck(void)
+{
+    rumble_start(3);
+    sleep(200);
+    rumble_stop(3);
+}
+
+/* Boots line n of /ED64/launch.idx the same way quick boot does. Returns (with frame_state set) on failure. */
+static void frameLaunch(display_context_t disp, int n)
 {
     FIL file;
     char line[256];
-    char msg[64];
     int i = 0;
 
     if (f_open(&file, "/ED64/launch.idx", FA_READ) != FR_OK)
     {
-        port4Draw(disp, "launch.idx not found");
+        sprintf(frame_state, "launch.idx not found");
         return;
     }
     while (f_gets(line, sizeof(line), &file))
@@ -3268,10 +3279,9 @@ static void port4Launch(display_context_t disp, int n)
             break;
     }
     f_close(&file);
-    if (i != n)
+    if (n == 0 || i != n)
     {
-        sprintf(msg, "no line %d in launch.idx", n);
-        port4Draw(disp, msg);
+        sprintf(frame_state, "no line %d in launch.idx", n);
         return;
     }
 
@@ -3280,10 +3290,12 @@ static void port4Launch(display_context_t disp, int n)
     // Path, CFG, save and cheat names are built in 256-byte buffers; leave room for their prefixes.
     if (file_name == NULL || file_name[1] == '\0' || strlen(line) > 200)
     {
-        sprintf(msg, "bad path on line %d", n);
-        port4Draw(disp, msg);
+        sprintf(frame_state, "bad path on line %d", n);
         return;
     }
+
+    // Ack now: once the game boots the menu is gone, so this means "accepted, booting".
+    frameAck();
 
     while (!(disp = display_lock()))
         ;
@@ -3294,36 +3306,69 @@ static void port4Launch(display_context_t disp, int n)
     readRomConfig(disp, file_name + 1, line);
     loadrom(disp, line, 1);
     display_show(disp);
+    sprintf(frame_state, "line %d did not boot", n); // loadrom only returns on failure
 }
 
-static void port4Check(display_context_t disp, struct controller_data *keys_held)
+static void frameCheck(display_context_t disp)
 {
-    int choice = port4Choice(keys_held);
-    char msg[64];
+    struct controller_data k = get_keys_pressed();
+    char line1[48] = "";
+    char line2[48] = "";
 
-    if (choice != port4_last)
+    // An empty port reads as all 1s with the error flag set: no frame, hide the debug box.
+    if (!k.c[3].err)
     {
-        if (choice == -1 && port4_last != -1)
-            port4Draw(disp, NULL); // combo released: clear the overlay
-        port4_last = choice;
-        port4_count = 0;
-        port4_fired = 0;
-    }
-    if (choice == -1)
-        return;
+        uint32_t d = k.c[3].data;
+        uint8_t b0 = d >> 24, b1 = d >> 16, lo = d >> 8, hi = d;
+        int magic = (b0 & 0x0F) == 0x0F;
+        uint8_t crc = (b0 & 0x80) | ((b0 & 0x20) << 1) | (b1 & 0x3F); // A Z L R CU CD CL CR
+        int crc_ok = crc == frameCrc(lo, hi);
+        int toggle = (b0 >> 6) & 1;
+        int cmd = hi >> 4;
+        int id = (hi & 0x0F) << 8 | lo;
 
-    port4_count++;
-    if (choice == 0)
-    {
-        sprintf(msg, "P4 X:%4d Y:%4d  %02X %02X",
-                keys_held->c[3].x, keys_held->c[3].y,
-                keys_held->c[3].x & 0xFF, keys_held->c[3].y & 0xFF);
-        port4Draw(disp, msg);
+        if (d != frame_last)
+        {
+            frame_last = d;
+            frame_count = 0;
+        }
+        if (frame_count < 3)
+            frame_count++;
+
+        sprintf(line1, "P4 %08lX c%02X/%02X %c%c", (unsigned long)d, crc, frameCrc(lo, hi),
+                magic ? 'M' : '-', crc_ok ? 'C' : '-');
+        if (magic && crc_ok)
+        {
+            sprintf(line2, "cmd%d id%d T%d n%d %s", cmd, id, toggle, frame_count, frame_state);
+
+            if (frame_count == 3 && toggle != frame_toggle_done && (cmd == 1 || cmd == 2))
+            {
+                frame_toggle_done = toggle;
+                if (cmd == 2)
+                {
+                    frameAck();
+                    sprintf(frame_state, "ping acked");
+                }
+                else
+                {
+                    sprintf(frame_state, "launch %d", id);
+                    frameDraw(disp, line1, frame_state);
+                    frameLaunch(disp, id);
+                }
+                sprintf(line2, "cmd%d id%d T%d n%d %s", cmd, id, toggle, frame_count, frame_state);
+            }
+        }
+        else
+            sprintf(line2, "no frame %s", frame_state);
     }
-    else if (port4_count >= 3 && !port4_fired)
+
+    // Redraw only when the debug text changes, so the list doesn't flicker.
+    char now[96];
+    sprintf(now, "%s|%s", line1, line2);
+    if (strcmp(now, frame_drawn) != 0)
     {
-        port4_fired = 1;
-        port4Launch(disp, choice);
+        strcpy(frame_drawn, now);
+        frameDraw(disp, line1, line2);
     }
 }
 
@@ -3343,7 +3388,7 @@ void handleInput(display_context_t disp, sprite_t *contr)
     }
 
     if (input_mapping == file_manager)
-        port4Check(disp, &keys_held);
+        frameCheck(disp);
 
     if (keys.c[0].up || keys_held.c[0].up || keys_held.c[0].y > +25)
     {
